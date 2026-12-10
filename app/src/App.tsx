@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react'
 import { WardrobePage } from './features/wardrobe/WardrobePage'
 import { StudioPage } from './features/studio/StudioPage'
 import { StylistPage } from './features/stylist/StylistPage'
+import { DiaryPage } from './features/diary/DiaryPage'
+import { RadarPage } from './features/radar/RadarPage'
+import { BoardPage } from './features/board/BoardPage'
+import { InsightsPage } from './features/insights/InsightsPage'
 import { AppShell, type Route } from './ui/AppShell'
 
-function readRoute(): { route: Route; item: string | null } {
+const PATHS: [string, Route][] = [['/studio', 'studio'], ['/stylist', 'stylist'], ['/dagbok', 'diary'], ['/radar', 'radar'], ['/board', 'board'], ['/insikter', 'insights']]
+
+function readRoute(): { route: Route; params: URLSearchParams } {
   const [path, query] = location.hash.replace(/^#/, '').split('?')
-  const item = new URLSearchParams(query ?? '').get('item')
-  if (path.startsWith('/studio')) return { route: 'studio', item }
-  if (path.startsWith('/stylist')) return { route: 'stylist', item }
-  return { route: 'wardrobe', item }
+  const params = new URLSearchParams(query ?? '')
+  return { route: PATHS.find(([p]) => path.startsWith(p))?.[1] ?? 'wardrobe', params }
 }
 
 export default function App() {
@@ -19,9 +23,15 @@ export default function App() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return (
-    <AppShell route={loc.route}>
-      {loc.route === 'studio' ? <StudioPage /> : loc.route === 'stylist' ? <StylistPage key={loc.item ?? ''} focusItemId={loc.item} /> : <WardrobePage />}
-    </AppShell>
-  )
+  const item = loc.params.get('item')
+  const page = {
+    wardrobe: <WardrobePage />,
+    studio: <StudioPage />,
+    diary: <DiaryPage key={location.hash} openNew={loc.params.has('ny')} date={loc.params.get('dag')} />,
+    stylist: <StylistPage key={item ?? ''} focusItemId={item} />,
+    radar: <RadarPage />,
+    board: <BoardPage />,
+    insights: <InsightsPage />,
+  }[loc.route]
+  return <AppShell route={loc.route}>{page}</AppShell>
 }

@@ -34,7 +34,7 @@ export function WardrobePage() {
           <span className="hidden sm:inline">Katalog över ägda plagg</span>
           <span>{new Date().toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' })}</span>
         </div>
-        <div className="mt-5 md:mt-8 flex items-end gap-4 md:gap-8">
+        <div className="mt-5 md:mt-8 flex flex-wrap items-end gap-x-4 gap-y-2 md:gap-8">
           <h1 className="font-display text-[clamp(3.4rem,13vw,8.5rem)] leading-[.82] tracking-[-0.035em]">
             Garde<span className="italic font-light text-stamp">roben</span>
           </h1>

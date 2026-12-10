@@ -20,7 +20,7 @@ export const COLORS = [
   { name: 'Gul', hex: '#c2a25a' },
 ] as const
 
-interface Syncable {
+export interface Syncable {
   id: string
   createdAt: string
   updatedAt: string
@@ -48,6 +48,7 @@ export interface WearLog extends Syncable {
   itemId: string
   date: string
   outfitId?: string | null
+  entryId?: string | null
 }
 
 export interface StoredImage {
@@ -101,3 +102,48 @@ export interface Outfit {
 }
 
 export type Slot = 'outer' | 'top' | 'bottom' | 'shoes' | 'acc'
+
+export const RATINGS = [
+  { key: 'love', label: 'Klockren', short: 'Klockren' },
+  { key: 'ok', label: 'Helt okej', short: 'Okej' },
+  { key: 'meh', label: 'Inte igen', short: 'Inte igen' },
+] as const
+export type Rating = (typeof RATINGS)[number]['key']
+
+/** One day in the outfit diary: what was worn, how it felt, an optional mirror photo. */
+export interface DiaryEntry extends Syncable {
+  date: string
+  itemIds: string[]
+  photoId: string | null
+  rating: Rating | null
+  occasion: Occasion | null
+  note: string
+  outfitId: string | null
+}
+
+export const RADAR_STATUS = ['watching', 'bought', 'dropped'] as const
+export type RadarStatus = (typeof RADAR_STATUS)[number]
+
+/** A possible purchase being considered. */
+export interface RadarItem extends Syncable {
+  brand: string
+  model: string
+  category: Category
+  colors: string[]
+  price: number | null
+  url: string
+  imageId: string | null
+  notes: string
+  status: RadarStatus
+}
+
+export type PinKind = 'image' | 'note' | 'palette'
+
+/** Inspiration on the board. */
+export interface BoardPin extends Syncable {
+  kind: PinKind
+  imageId: string | null
+  text: string
+  palette: string[]
+  tags: string[]
+}

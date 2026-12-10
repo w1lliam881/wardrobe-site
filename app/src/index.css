@@ -60,3 +60,24 @@ body {
 
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
 input, select, textarea { font: inherit; }
+
+/* Diary: a strip of 35 mm film for the week */
+.film { position: relative; background: #2b2926; padding: 26px 12px 30px; }
+.film::before, .film::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 9px;
+  background-image: linear-gradient(90deg, transparent 0 7px, #f5f3ea 7px 17px, transparent 17px 24px);
+  background-size: 24px 9px; opacity: .85;
+  border-radius: 2px;
+}
+.film::before { top: 8px; } .film::after { bottom: 8px; }
+.edge-print { font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #e98b3a; }
+.polaroid { background: #fbfbf8; padding: 8px 8px 0; box-shadow: 0 1px 1px rgb(40 40 30 / .08), 0 14px 22px -14px rgb(40 40 30 / .45); }
+.dashed-frame { background-image: repeating-linear-gradient(-45deg, transparent 0 9px, rgb(34 34 34 / .045) 9px 10px); }
+
+/* Radar: a perforated auction ticket */
+.ticket {
+  background: #fbfbf8;
+  -webkit-mask: radial-gradient(circle at 0 12px, transparent 5px, #000 5.5px) 0 0 / 100% 24px repeat-y;
+  mask: radial-gradient(circle at 0 12px, transparent 5px, #000 5.5px) 0 0 / 100% 24px repeat-y;
+}
+.verdict { font-family: var(--font-display); font-weight: 700; font-style: italic; letter-spacing: -.01em; line-height: .9; border: 3px solid currentColor; border-radius: 6px; padding: .12em .35em .18em; mix-blend-mode: multiply; }

@@ -28,7 +28,7 @@ export function Toolbar({ filters, setFilters, sort, setSort, onMore, activeExtr
   return (
     <div className="space-y-3">
       <div className="flex gap-3 items-end">
-        <label className="flex-1 flex items-center gap-2 border-b-2 border-ink pb-1.5">
+        <label className="flex-1 min-w-0 flex items-center gap-2 border-b-2 border-ink pb-1.5">
           <span className="label text-muted">Sök</span>
           <input value={filters.query} onChange={e => setFilters({ ...filters, query: e.target.value })}
             placeholder="märke, modell, tagg…" className="flex-1 bg-transparent outline-none text-[16px] placeholder:text-muted/70 min-w-0" />

@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { saveOutfit, type OutfitDraft } from '../../db/repo'
 import { liveItemsOf, toggleItem } from '../../lib/outfits'
-import { CATEGORIES, CATEGORY_COLORS, OCCASIONS, SEASONS, type Category, type Item, type Outfit } from '../../lib/types'
-import { ItemImage } from '../wardrobe/ItemImage'
+import { OCCASIONS, SEASONS, type Item, type Outfit } from '../../lib/types'
+import { ItemPicker } from '../../ui/ItemPicker'
 import { Chip } from '../wardrobe/Toolbar'
 import { OutfitCollage } from './OutfitCollage'
 
@@ -12,11 +12,8 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
   const [d, setD] = useState<OutfitDraft>(outfit
     ? { id: outfit.id, name: outfit.name, itemIds: outfit.itemIds, occasion: outfit.occasion, seasons: outfit.seasons, notes: outfit.notes }
     : { name: '', itemIds: initialItemIds, occasion: null, seasons: [], notes: '' })
-  const [cat, setCat] = useState<Category | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const live = useMemo(() => items.filter(i => i.deletedAt === null), [items])
   const selected = liveItemsOf({ ...(outfit ?? ({} as Outfit)), itemIds: d.itemIds }, items)
-  const visible = cat ? live.filter(i => i.category === cat) : live
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -36,31 +33,7 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
       <div className="p-5 md:p-7 space-y-6">
         <section>
           <div className="label text-muted mb-2">Välj plagg</div>
-          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
-            <Chip active={cat === null} onClick={() => setCat(null)}>Alla</Chip>
-            {CATEGORIES.filter(c => live.some(i => i.category === c)).map(c =>
-              <Chip key={c} color={CATEGORY_COLORS[c]} active={cat === c} onClick={() => setCat(cat === c ? null : c)}>{c}</Chip>)}
-          </div>
-          {live.length === 0
-            ? <p className="mt-4 text-ink-soft">Garderoben är tom. Lägg till plagg under <a href="#/" className="underline">Garderob</a> först.</p>
-            : (
-              <ul className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[46dvh] md:max-h-[340px] overflow-y-auto pr-1">
-                {visible.map(i => {
-                  const on = d.itemIds.includes(i.id)
-                  return (
-                    <li key={i.id}>
-                      <button type="button" aria-pressed={on} onClick={() => setD({ ...d, itemIds: toggleItem(d.itemIds, i.id) })}
-                        className={`relative w-full aspect-square p-1.5 border-[1.5px] transition-all ${on ? 'border-ink scale-[.96]' : 'border-transparent hover:border-kraft-dark'}`}
-                        style={{ background: CATEGORY_COLORS[i.category].tag }}>
-                        <ItemImage item={i} size="thumb" className="h-full w-full" />
-                        <span className="absolute bottom-0 inset-x-0 bg-paper/85 label text-[8px] truncate px-1 py-0.5 text-ink-soft">{i.model || i.brand}</span>
-                        {on && <span className="absolute top-1 right-1 h-5 w-5 rounded-full bg-stamp text-paper grid place-items-center text-[11px]">✓</span>}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+          <ItemPicker items={items} selected={d.itemIds} onToggle={id => setD({ ...d, itemIds: toggleItem(d.itemIds, id) })} />
         </section>
 
         <label className="block"><span className="label text-muted">Namn på looken</span>

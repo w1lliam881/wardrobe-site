@@ -1,4 +1,5 @@
 import { slotOf } from '../outfits'
+import { bestPair, tasteScore, type Taste } from './taste'
 import type { Category, Item, Occasion, Outfit, Season, WearLog } from '../types'
 
 export const NEUTRALS = new Set(['Svart', 'Vit', 'Grå', 'Marin', 'Beige', 'Brun'])
@@ -49,6 +50,8 @@ export interface EngineInput {
   seed?: number
   mustInclude?: string
   limit?: number
+  /** Learned from the outfit diary; optional. */
+  taste?: Taste
 }
 
 export interface Suggestion {
@@ -130,6 +133,7 @@ export function suggestOutfits(input: EngineInput): Suggestion[] {
       const key = combo.map(i => i.id).sort().join('|')
       const savedAs = saved.find(s => s.key === key)?.id ?? null
       if (savedAs) score -= 0.3
+      if (input.taste) score += tasteScore(input.taste, combo.map(i => i.id), occasion)
       if (seed !== undefined) score += hash(`${seed}:${key}`) * 0.6
       return { combo, score, harmony, savedAs }
     })
@@ -145,12 +149,18 @@ export function suggestOutfits(input: EngineInput): Suggestion[] {
 
   return chosen.map(({ combo, score, harmony, savedAs }) => ({
     itemIds: combo.map(i => i.id), score, harmony, savedAs,
-    reasons: reasonsFor(combo, harmony, occasion, season, days, savedAs),
+    reasons: reasonsFor(combo, harmony, occasion, season, days, savedAs, input.taste),
   }))
 }
 
-function reasonsFor(combo: Item[], harmony: number, occasion: Occasion | null, season: Season | null, days: (i: Item) => number | null, savedAs: string | null): string[] {
+function reasonsFor(combo: Item[], harmony: number, occasion: Occasion | null, season: Season | null, days: (i: Item) => number | null, savedAs: string | null, taste?: Taste): string[] {
   const r: string[] = []
+  const pair = taste && bestPair(taste, combo.map(i => i.id))
+  if (pair) {
+    const name = (id: string) => combo.find(i => i.id === id)?.model ?? ''
+    const verdict = pair.love === pair.n ? 'klockrent varje gång' : pair.love > 0 ? `klockrent ${pair.love} av dem` : 'och det har funkat'
+    r.push(`${name(pair.a)} + ${name(pair.b)}: burna ihop ${pair.n} gånger, ${verdict}.`)
+  }
   const colors = [...new Set(combo.map(primary))]
   if (colors.every(c => NEUTRALS.has(c))) r.push(`Lugn, neutral palett – ${colors.map(lc).join(', ')} går alltid ihop.`)
   else if (harmony >= 0.85) {
