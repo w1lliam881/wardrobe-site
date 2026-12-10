@@ -59,7 +59,9 @@ export function ItemDetail({ item, onEdit, onDeleted }: { item: Item; onEdit: ()
         </div>
         {item.notes && <p className="mt-5 font-display italic text-lg leading-snug text-ink-soft border-l-2 border-stamp pl-3">”{item.notes}”</p>}
 
-        <div className="mt-8 flex gap-3">
+        <a href={`#/stylist?item=${item.id}`} className="mt-6 block text-center label py-3 border border-dashed border-ink hover:bg-ink hover:text-paper">Styla det här plagget →</a>
+
+        <div className="mt-4 flex gap-3">
           <button onClick={onEdit} className="flex-1 label py-3 border border-ink hover:bg-ink hover:text-paper">Redigera</button>
           {!confirm
             ? <button onClick={() => setConfirm(true)} className="label px-4 py-3 text-muted hover:text-stamp">Ta bort</button>

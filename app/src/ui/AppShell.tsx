@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-export type Route = 'wardrobe' | 'studio'
+export type Route = 'wardrobe' | 'studio' | 'stylist'
 
 const NAV: { key: string; label: string; no: string; route?: Route }[] = [
   { key: 'wardrobe', label: 'Garderob', no: '01', route: 'wardrobe' },
   { key: 'studio', label: 'Studio', no: '02', route: 'studio' },
-  { key: 'stylist', label: 'Stylisten', no: '03' },
+  { key: 'stylist', label: 'Stylisten', no: '03', route: 'stylist' },
   { key: 'radar', label: 'Radar', no: '04' },
   { key: 'board', label: 'Board', no: '05' },
   { key: 'insights', label: 'Insikter', no: '06' },

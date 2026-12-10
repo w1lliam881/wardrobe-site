@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react'
 import { WardrobePage } from './features/wardrobe/WardrobePage'
 import { StudioPage } from './features/studio/StudioPage'
+import { StylistPage } from './features/stylist/StylistPage'
 import { AppShell, type Route } from './ui/AppShell'
 
-const readRoute = (): Route => (location.hash.startsWith('#/studio') ? 'studio' : 'wardrobe')
+function readRoute(): { route: Route; item: string | null } {
+  const [path, query] = location.hash.replace(/^#/, '').split('?')
+  const item = new URLSearchParams(query ?? '').get('item')
+  if (path.startsWith('/studio')) return { route: 'studio', item }
+  if (path.startsWith('/stylist')) return { route: 'stylist', item }
+  return { route: 'wardrobe', item }
+}
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(readRoute)
+  const [loc, setLoc] = useState(readRoute)
   useEffect(() => {
-    const on = () => { setRoute(readRoute()); window.scrollTo(0, 0) }
+    const on = () => { setLoc(readRoute()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return <AppShell route={route}>{route === 'studio' ? <StudioPage /> : <WardrobePage />}</AppShell>
+  return (
+    <AppShell route={loc.route}>
+      {loc.route === 'studio' ? <StudioPage /> : loc.route === 'stylist' ? <StylistPage key={loc.item ?? ''} focusItemId={loc.item} /> : <WardrobePage />}
+    </AppShell>
+  )
 }
