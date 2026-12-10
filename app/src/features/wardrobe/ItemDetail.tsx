@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { deleteItem, logWear, undoWear, useWearLogs } from '../../db/repo'
 import { costPerWear } from '../../lib/wardrobe'
 import { formatCatalogNo, formatDate, formatSEK, localDate } from '../../lib/format'
-import type { Item } from '../../lib/types'
+import { CATEGORY_COLORS, type Item } from '../../lib/types'
 import { ItemImage } from './ItemImage'
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
@@ -24,7 +24,7 @@ export function ItemDetail({ item, onEdit, onDeleted }: { item: Item; onEdit: ()
 
   return (
     <div className="md:grid md:grid-cols-[1.1fr_1fr]">
-      <div className="relative bg-paper-2 border-b md:border-b-0 md:border-r border-kraft-dark/50 p-6 md:p-10 flex items-center justify-center min-h-[260px] md:min-h-[340px]">
+      <div style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${CATEGORY_COLORS[item.category].tag} 55%, #f6efe2), ${CATEGORY_COLORS[item.category].tag})` }} className="relative border-b md:border-b-0 md:border-r border-kraft-dark/50 p-6 md:p-10 flex items-center justify-center min-h-[260px] md:min-h-[340px]">
         <span className="absolute top-4 left-5 label text-ink-soft">{formatCatalogNo(item.catalogNo)}</span>
         <ItemImage item={item} size="full" className="w-full max-w-[220px] md:max-w-[320px] max-h-[34dvh] md:max-h-[52dvh]" />
         {wornToday && <span key="worn" className="stamp stamp-hit absolute bottom-6 right-6 text-sm px-3 py-1.5 bg-paper/30">Buren idag</span>}
@@ -33,7 +33,7 @@ export function ItemDetail({ item, onEdit, onDeleted }: { item: Item; onEdit: ()
         <div className="label text-ink-soft">{item.brand}</div>
         <h2 className="font-display text-3xl md:text-4xl leading-[1.05] mt-1">{item.model}</h2>
         <div className="flex flex-wrap gap-1.5 mt-3">
-          <span className="stamp text-[10px]">{item.category}</span>
+          <span className="stamp text-[10px]" style={{ color: CATEGORY_COLORS[item.category].deep }}>{item.category}</span>
           {item.tags.map(t => <span key={t} className="label text-[10px] px-2 py-0.5 border border-kraft-dark rounded-full text-ink-soft">#{t}</span>)}
         </div>
 

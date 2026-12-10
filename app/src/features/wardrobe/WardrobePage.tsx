@@ -36,15 +36,22 @@ export function WardrobePage() {
         </div>
         <div className="mt-5 md:mt-8 flex items-end gap-4 md:gap-8">
           <h1 className="font-display text-[clamp(3.4rem,13vw,8.5rem)] leading-[.82] tracking-[-0.035em]">
-            Garde<span className="italic font-light">roben</span>
+            Garde<span className="italic font-light text-stamp">roben</span>
           </h1>
           <span className="stamp text-[11px] md:text-sm rotate-[8deg] mb-2 md:mb-5 px-2 py-1 whitespace-nowrap">{stats.count} plagg</span>
         </div>
-        <div className="mt-5 grid grid-cols-2 md:flex md:gap-12 border-t-2 border-ink pt-3 gap-y-2">
-          <div><div className="label text-muted text-[9.5px]">Inköpsvärde</div><div className="font-display text-xl md:text-2xl">{formatSEK(stats.totalPurchase)}</div></div>
-          <div><div className="label text-muted text-[9.5px]">Andrahandsvärde</div><div className="font-display text-xl md:text-2xl">{formatSEK(stats.totalResale)}</div></div>
-          <div className="hidden md:block"><div className="label text-muted text-[9.5px]">Burna totalt</div><div className="font-display text-2xl">{Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr</div></div>
-          <p className="hidden lg:block ml-auto max-w-xs font-display italic text-ink-soft leading-snug self-center">Allt du äger, katalogiserat med kärlek – och lite för noggrant.</p>
+        <div className="mt-5 border-t-2 border-ink pt-4 flex flex-wrap gap-3 md:gap-4 items-center">
+          {[
+            { k: 'Inköpsvärde', v: formatSEK(stats.totalPurchase), bg: '#efd27f', r: '-1.5deg' },
+            { k: 'Andrahandsvärde', v: formatSEK(stats.totalResale), bg: '#b9c79c', r: '1deg' },
+            { k: 'Burna totalt', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#e8b4a6', r: '-0.5deg' },
+          ].map(s => (
+            <div key={s.k} className="px-3.5 py-2 shadow-[2px_3px_0_rgb(31_27_22/.85)] border-[1.5px] border-ink" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
+              <div className="label text-ink-soft text-[9px]">{s.k}</div>
+              <div className="font-display text-lg md:text-2xl leading-tight">{s.v}</div>
+            </div>
+          ))}
+          <p className="hidden lg:block ml-auto max-w-xs font-display italic text-ink-soft leading-snug">Allt du äger, katalogiserat med kärlek – och lite för noggrant.</p>
         </div>
       </header>
 

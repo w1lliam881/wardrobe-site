@@ -67,3 +67,16 @@ export interface Filters {
 export type SortKey = 'newest' | 'brand' | 'price' | 'mostWorn'
 
 export const emptyFilters: Filters = { query: '', categories: [], colors: [], fits: [], conditions: [] }
+
+/** Vintage-catalogue tag colours per category: [tag colour, deeper accent]. */
+export const CATEGORY_COLORS: Record<Category, { tag: string; deep: string }> = {
+  'Överdelar': { tag: '#efd27f', deep: '#b8891f' },
+  'Tröjor': { tag: '#b9c79c', deep: '#5f7346' },
+  'Skjortor': { tag: '#b8d0e3', deep: '#41698f' },
+  'Jackor': { tag: '#e6aa6c', deep: '#a65a1f' },
+  'Byxor': { tag: '#e8b4a6', deep: '#a8564a' },
+  'Jeans': { tag: '#9fb4dc', deep: '#334f8c' },
+  'Shorts': { tag: '#f0e08a', deep: '#a08a14' },
+  'Skor': { tag: '#d99780', deep: '#8f3f27' },
+  'Accessoarer': { tag: '#cbb7dc', deep: '#6a4f8a' },
+}

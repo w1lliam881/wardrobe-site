@@ -1,4 +1,4 @@
-import { CATEGORIES, COLORS, CONDITIONS, FITS, type Filters, type SortKey } from '../../lib/types'
+import { CATEGORIES, CATEGORY_COLORS, COLORS, CONDITIONS, FITS, type Filters, type SortKey } from '../../lib/types'
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: 'newest', label: 'Senast tillagd' },
@@ -11,10 +11,12 @@ function toggle<T>(list: T[], v: T): T[] {
   return list.includes(v) ? list.filter(x => x !== v) : [...list, v]
 }
 
-export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+export function Chip({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: React.ReactNode; color?: { tag: string; deep: string } }) {
   return (
     <button onClick={onClick} aria-pressed={active}
-      className={`shrink-0 label px-3 py-1.5 rounded-full border transition-colors ${active ? 'bg-ink text-paper border-ink' : 'border-kraft-dark text-ink-soft hover:border-ink'}`}>
+      style={color ? (active ? { background: color.tag, borderColor: color.deep, color: '#1f1b16', boxShadow: `inset 0 -2px 0 ${color.deep}` } : { borderColor: color.tag }) : undefined}
+      className={`shrink-0 label px-3 py-1.5 rounded-full border-[1.5px] transition-colors ${active ? (color ? '' : 'bg-ink text-paper border-ink') : 'border-kraft-dark text-ink-soft hover:border-ink'}`}>
+      {color && <span className="inline-block h-2 w-2 rounded-full mr-1.5 -mt-px align-middle" style={{ background: color.deep }} />}
       {children}
     </button>
   )
@@ -41,7 +43,7 @@ export function Toolbar({ filters, setFilters, sort, setSort, onMore, activeExtr
       </div>
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
         <Chip active={filters.categories.length === 0} onClick={() => setFilters({ ...filters, categories: [] })}>Alla</Chip>
-        {CATEGORIES.map(c => <Chip key={c} active={filters.categories.includes(c)} onClick={() => setFilters({ ...filters, categories: toggle(filters.categories, c) })}>{c}</Chip>)}
+        {CATEGORIES.map(c => <Chip key={c} color={CATEGORY_COLORS[c]} active={filters.categories.includes(c)} onClick={() => setFilters({ ...filters, categories: toggle(filters.categories, c) })}>{c}</Chip>)}
         <button onClick={onMore} className="shrink-0 label px-3 py-1.5 rounded-full border border-dashed border-ink text-ink hover:bg-ink hover:text-paper">
           Fler filter{activeExtra > 0 && <span className="ml-1.5 inline-grid place-items-center h-4 w-4 rounded-full bg-stamp text-paper text-[9px] tracking-normal">{activeExtra}</span>}
         </button>

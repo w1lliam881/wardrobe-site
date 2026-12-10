@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { saveImage, saveItem, useImageUrl, type ItemDraft } from '../../db/repo'
 import { ImageError } from '../../lib/image'
-import { CATEGORIES, COLORS, CONDITIONS, FITS, type Category, type Condition, type Fit, type Item } from '../../lib/types'
+import { CATEGORIES, CATEGORY_COLORS, COLORS, CONDITIONS, FITS, type Category, type Condition, type Fit, type Item } from '../../lib/types'
 import { Silhouette } from '../../ui/Silhouette'
 
 const blank: ItemDraft = {
@@ -63,7 +63,8 @@ export function ItemForm({ item, onDone }: { item?: Item; onDone: (id: string) =
         <div className="flex flex-wrap gap-1.5 mt-2">
           {CATEGORIES.map(c => (
             <button type="button" key={c} onClick={() => set('category', c as Category)}
-              className={`label px-2.5 py-1 rounded-full border ${d.category === c ? 'bg-ink text-paper border-ink' : 'border-kraft-dark text-ink-soft'}`}>{c}</button>
+              style={d.category === c ? { background: CATEGORY_COLORS[c].tag, borderColor: CATEGORY_COLORS[c].deep } : { borderColor: CATEGORY_COLORS[c].tag }}
+              className={`label px-2.5 py-1 rounded-full border-[1.5px] ${d.category === c ? 'text-ink' : 'text-ink-soft'}`}>{c}</button>
           ))}
         </div>
       </div>
