@@ -47,6 +47,7 @@ export interface Item extends Syncable {
 export interface WearLog extends Syncable {
   itemId: string
   date: string
+  outfitId?: string | null
 }
 
 export interface StoredImage {
@@ -80,3 +81,23 @@ export const CATEGORY_COLORS: Record<Category, { tag: string; deep: string }> = 
   'Skor': { tag: '#e2d4c6', deep: '#77492b' },
   'Accessoarer': { tag: '#d3e2d9', deep: '#004a2b' },
 }
+
+export const OCCASIONS = ['Vardag', 'Jobb', 'Helg', 'Fest', 'Dejt', 'Resa'] as const
+export type Occasion = (typeof OCCASIONS)[number]
+
+export const SEASONS = ['Vår', 'Sommar', 'Höst', 'Vinter'] as const
+export type Season = (typeof SEASONS)[number]
+
+export interface Outfit {
+  id: string
+  name: string
+  itemIds: string[]
+  occasion: Occasion | null
+  seasons: Season[]
+  notes: string
+  createdAt: string
+  updatedAt: string
+  deletedAt: string | null
+}
+
+export type Slot = 'outer' | 'top' | 'bottom' | 'shoes' | 'acc'

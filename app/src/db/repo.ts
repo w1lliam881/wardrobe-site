@@ -4,7 +4,7 @@ import { db } from './db'
 import { processImage } from '../lib/image'
 import { localDate } from '../lib/format'
 import { nextCatalogNo } from '../lib/wardrobe'
-import type { Item } from '../lib/types'
+import type { Item, Outfit } from '../lib/types'
 
 const now = () => new Date().toISOString()
 
@@ -73,4 +73,45 @@ export function useImageUrl(id: string | null, size: 'full' | 'thumb'): string |
     return () => URL.revokeObjectURL(u)
   }, [img, size])
   return url
+}
+
+export type OutfitDraft = Pick<Outfit, 'name' | 'itemIds' | 'occasion' | 'seasons' | 'notes'> & { id?: string }
+
+export function useOutfits(): Outfit[] | undefined {
+  return useLiveQuery(() => db.outfits.toArray(), [])
+}
+
+export async function saveOutfit(draft: OutfitDraft): Promise<string> {
+  const t = now()
+  if (draft.id) {
+    const existing = await db.outfits.get(draft.id)
+    if (!existing) throw new Error('Outfiten finns inte längre.')
+    await db.outfits.put({ ...existing, ...draft, id: existing.id, updatedAt: t })
+    return existing.id
+  }
+  const o: Outfit = { ...draft, id: crypto.randomUUID(), createdAt: t, updatedAt: t, deletedAt: null }
+  await db.outfits.add(o)
+  return o.id
+}
+
+export async function deleteOutfit(id: string): Promise<void> {
+  const t = now()
+  await db.outfits.update(id, { deletedAt: t, updatedAt: t })
+}
+
+/** Logs a wear for every item in the outfit (skips items already logged today). */
+export async function logOutfitWear(outfit: Outfit, itemIds: string[], date = localDate()): Promise<void> {
+  await db.transaction('rw', db.wearLogs, async () => {
+    const t = now()
+    for (const itemId of itemIds) {
+      const already = (await db.wearLogs.where('itemId').equals(itemId).toArray()).some(l => l.date === date && !l.deletedAt)
+      if (!already) await db.wearLogs.add({ id: crypto.randomUUID(), itemId, outfitId: outfit.id, date, createdAt: t, updatedAt: t, deletedAt: null })
+    }
+  })
+}
+
+export async function undoOutfitWear(outfit: Outfit, date = localDate()): Promise<void> {
+  const t = now()
+  const logs = (await db.wearLogs.where('outfitId').equals(outfit.id).toArray()).filter(l => l.date === date && !l.deletedAt)
+  await Promise.all(logs.map(l => db.wearLogs.update(l.id, { deletedAt: t, updatedAt: t })))
 }

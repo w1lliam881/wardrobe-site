@@ -1,5 +1,5 @@
 import { db } from './db'
-import type { Item } from '../lib/types'
+import type { Item, Outfit } from '../lib/types'
 
 type S = Pick<Item, 'brand' | 'model' | 'category' | 'size' | 'colors' | 'fit' | 'condition' | 'purchasePrice' | 'resaleValue' | 'purchaseDate' | 'tags' | 'notes'>
 
@@ -18,22 +18,48 @@ const SEED: S[] = [
   { brand: 'Indigo & Co', model: 'Denimjacka typ III', category: 'Jackor', size: 'M', colors: ['Blå'], fit: 'Regular', condition: 'Bra', purchasePrice: 1699, resaleValue: 900, purchaseDate: '2022-05-20', tags: ['denim'], notes: '' },
 ]
 
-export async function seedIfEmpty(): Promise<void> {
-  if (await db.meta.get('seeded')) return
-  await db.transaction('rw', db.items, db.meta, db.wearLogs, async () => {
-    if (await db.meta.get('seeded')) return
-    const base = Date.parse('2026-11-01T10:00:00Z')
+const BASE = Date.parse('2026-11-01T10:00:00Z')
+const DAY = 86400000
+
+/** Removes the example items that version 1 added automatically (matched exactly on brand, model and creation time). */
+export async function removeLegacyExamples(): Promise<void> {
+  if (!(await db.meta.get('seeded')) || (await db.meta.get('examplesRemoved'))) return
+  await db.transaction('rw', db.items, db.wearLogs, db.meta, async () => {
+    const all = await db.items.toArray()
+    const ids = all.filter(i => SEED.some((s, n) =>
+      s.brand === i.brand && s.model === i.model && i.imageId === null && i.createdAt === new Date(BASE + n * DAY).toISOString())).map(i => i.id)
+    await db.items.bulkDelete(ids)
+    const logs = await db.wearLogs.where('itemId').anyOf(ids).primaryKeys()
+    await db.wearLogs.bulkDelete(logs)
+    await db.meta.put({ key: 'examplesRemoved', value: '1' })
+  })
+}
+
+/** Demo data, only loaded when the page is opened with ?demo (used for screenshots). */
+export async function seedDemo(): Promise<void> {
+  if ((await db.items.count()) > 0) return
+  await db.transaction('rw', db.items, db.wearLogs, db.outfits, async () => {
     const items: Item[] = SEED.map((s, i) => {
-      const t = new Date(base + i * 86400000).toISOString()
+      const t = new Date(BASE + i * DAY).toISOString()
       return { ...s, id: crypto.randomUUID(), catalogNo: i + 1, imageId: null, createdAt: t, updatedAt: t, deletedAt: null }
     })
     await db.items.bulkAdd(items)
     const wears = [9, 14, 22, 6, 11, 18, 30, 12, 7, 4, 3, 8]
     for (const [i, n] of wears.entries())
       for (let k = 0; k < n; k++) {
-        const t = new Date(base - k * 3 * 86400000).toISOString()
+        const t = new Date(BASE - k * 3 * DAY).toISOString()
         await db.wearLogs.add({ id: crypto.randomUUID(), itemId: items[i].id, date: t.slice(0, 10), createdAt: t, updatedAt: t, deletedAt: null })
       }
-    await db.meta.put({ key: 'seeded', value: '1' })
+    let n = 0
+    const o = (name: string, idx: number[], occasion: Outfit['occasion'], seasons: Outfit['seasons'], notes = ''): Outfit => {
+      const t = new Date(BASE + n++ * DAY).toISOString()
+      return { id: crypto.randomUUID(), name, itemIds: idx.map(i => items[i].id), occasion, seasons, notes, createdAt: t, updatedAt: t, deletedAt: null }
+    }
+    await db.outfits.bulkAdd([
+      o('Verkstad på lördag', [0, 6, 2, 5], 'Helg', ['Höst'], 'Arbetsjackan öppen, kängorna snörda löst.'),
+      o('Torsdag på kontoret', [3, 4, 8, 5], 'Jobb', ['Höst', 'Vinter']),
+      o('Loppisrunda', [9, 11, 2, 10], 'Vardag', ['Vinter']),
+      o('Middag ute', [1, 7, 8, 5], 'Dejt', []),
+    ])
   })
 }
