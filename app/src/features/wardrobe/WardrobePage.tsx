@@ -40,15 +40,15 @@ export function WardrobePage() {
           </h1>
           <span className="stamp text-[11px] md:text-sm rotate-[8deg] mb-2 md:mb-5 px-2 py-1 whitespace-nowrap">{stats.count} plagg</span>
         </div>
-        <div className="mt-5 border-t-2 border-ink pt-4 flex flex-wrap gap-3 md:gap-4 items-center">
+        <div className="mt-5 border-t-2 border-ink pt-4 grid grid-cols-3 gap-2 md:flex md:gap-4 items-center">
           {[
-            { k: 'Inköpsvärde', v: formatSEK(stats.totalPurchase), bg: '#e2d9c6', r: '-1.5deg' },
-            { k: 'Andrahandsvärde', v: formatSEK(stats.totalResale), bg: '#cac8ab', r: '1deg' },
-            { k: 'Burna totalt', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#b9c1cd', r: '-0.5deg' },
+            { k: 'Inköpsvärde', short: 'Inköpt', v: formatSEK(stats.totalPurchase), bg: '#ecebd6', r: '-1.5deg' },
+            { k: 'Andrahandsvärde', short: 'Andrahand', v: formatSEK(stats.totalResale), bg: '#cae2d1', r: '1deg' },
+            { k: 'Burna totalt', short: 'Buren', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#cad5e2', r: '-0.5deg' },
           ].map(s => (
-            <div key={s.k} className="px-3.5 py-2 border border-ink/70" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
-              <div className="label text-ink-soft text-[9px]">{s.k}</div>
-              <div className="font-display text-lg md:text-2xl leading-tight">{s.v}</div>
+            <div key={s.k} className="px-2.5 md:px-3.5 py-2 min-w-0 border border-ink/15 rounded-sm" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
+              <div className="label text-ink-soft text-[8.5px] md:text-[9px]"><span className="md:hidden">{s.short}</span><span className="hidden md:inline">{s.k}</span></div>
+              <div className="font-display text-[15px] md:text-2xl leading-tight whitespace-nowrap">{s.v}</div>
             </div>
           ))}
           <p className="hidden lg:block ml-auto max-w-xs font-display italic text-ink-soft leading-snug">Allt du äger, katalogiserat med kärlek – och lite för noggrant.</p>
@@ -81,7 +81,7 @@ export function WardrobePage() {
       </ul>
 
       <button onClick={() => setPanel({ kind: 'new' })} aria-label="Lägg till plagg"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_6px_0_#7d2b1d,0_12px_24px_rgb(0_0_0/.2)] active:translate-y-1 active:shadow-[0_2px_0_#7d2b1d] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
+        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_5px_0_#9a440c,0_12px_24px_rgb(0_0_0/.15)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
         <span className="font-display text-3xl leading-none -mt-1">+</span>
       </button>
 

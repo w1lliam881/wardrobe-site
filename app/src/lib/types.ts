@@ -70,13 +70,13 @@ export const emptyFilters: Filters = { query: '', categories: [], colors: [], fi
 
 /** Vintage-catalogue tag colours per category: [tag colour, deeper accent]. */
 export const CATEGORY_COLORS: Record<Category, { tag: string; deep: string }> = {
-  'Överdelar': { tag: '#e2d9c6', deep: '#7d6c4c' },
-  'Tröjor': { tag: '#cac8ab', deep: '#5f5e3c' },
-  'Skjortor': { tag: '#c9d0d2', deep: '#4b5b66' },
-  'Jackor': { tag: '#d8c09f', deep: '#7f5634' },
-  'Byxor': { tag: '#d5cfc2', deep: '#665f52' },
-  'Jeans': { tag: '#b9c1cd', deep: '#2c3a55' },
-  'Shorts': { tag: '#e3d7bc', deep: '#86714a' },
-  'Skor': { tag: '#d3b6a2', deep: '#84452f' },
-  'Accessoarer': { tag: '#d3c7c3', deep: '#6a5653' },
+  'Överdelar': { tag: '#ecebd6', deep: '#77744c' },
+  'Tröjor': { tag: '#cae2d1', deep: '#4a8563' },
+  'Skjortor': { tag: '#cad5e2', deep: '#4a6685' },
+  'Jackor': { tag: '#f2d8c1', deep: '#b8560f' },
+  'Byxor': { tag: '#e4e3dc', deep: '#5c5b55' },
+  'Jeans': { tag: '#b8c7dc', deep: '#28497e' },
+  'Shorts': { tag: '#ede7cc', deep: '#857636' },
+  'Skor': { tag: '#e2d4c6', deep: '#77492b' },
+  'Accessoarer': { tag: '#d3e2d9', deep: '#004a2b' },
 }

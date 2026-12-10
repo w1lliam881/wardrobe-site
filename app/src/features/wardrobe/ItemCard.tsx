@@ -9,7 +9,7 @@ export function ItemCard({ item, index, wears, onOpen }: { item: Item; index: nu
     <button onClick={onOpen} className="tag-wrap relative block w-full text-left pt-5 group" style={{ ['--tilt' as string]: TILTS[index % TILTS.length], ['--tag' as string]: CATEGORY_COLORS[item.category].tag }}>
       {/* string */}
       <svg className="absolute left-1/2 -top-1 -translate-x-1/2 h-8 w-10 overflow-visible" viewBox="0 0 40 32" aria-hidden>
-        <path d="M20 30 C 14 18, 26 10, 20 0" fill="none" stroke="#8a7a5c" strokeWidth="1.3" />
+        <path d="M20 30 C 14 18, 26 10, 20 0" fill="none" stroke="#9a978c" strokeWidth="1.3" />
       </svg>
       <div className="tag-card relative px-3 pb-3 pt-6">
         <span className="absolute left-1/2 top-2.5 -translate-x-1/2 h-3 w-3 rounded-full bg-paper border border-kraft-dark shadow-[inset_0_1px_2px_rgb(0_0_0/.25)]" />
