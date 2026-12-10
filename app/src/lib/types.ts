@@ -11,13 +11,13 @@ export const COLORS = [
   { name: 'Svart', hex: '#1f1b16' },
   { name: 'Vit', hex: '#f6f1e7' },
   { name: 'Grå', hex: '#8d8a85' },
-  { name: 'Marin', hex: '#2b3550' },
-  { name: 'Blå', hex: '#4a6a93' },
-  { name: 'Grön', hex: '#5a6b48' },
+  { name: 'Marin', hex: '#2f3747' },
+  { name: 'Blå', hex: '#5b6f88' },
+  { name: 'Grön', hex: '#61684a' },
   { name: 'Brun', hex: '#7a5537' },
   { name: 'Beige', hex: '#cdb894' },
-  { name: 'Röd', hex: '#a3412f' },
-  { name: 'Gul', hex: '#d0a43c' },
+  { name: 'Röd', hex: '#94503f' },
+  { name: 'Gul', hex: '#c2a25a' },
 ] as const
 
 interface Syncable {
@@ -70,13 +70,13 @@ export const emptyFilters: Filters = { query: '', categories: [], colors: [], fi
 
 /** Vintage-catalogue tag colours per category: [tag colour, deeper accent]. */
 export const CATEGORY_COLORS: Record<Category, { tag: string; deep: string }> = {
-  'Överdelar': { tag: '#efd27f', deep: '#b8891f' },
-  'Tröjor': { tag: '#b9c79c', deep: '#5f7346' },
-  'Skjortor': { tag: '#b8d0e3', deep: '#41698f' },
-  'Jackor': { tag: '#e6aa6c', deep: '#a65a1f' },
-  'Byxor': { tag: '#e8b4a6', deep: '#a8564a' },
-  'Jeans': { tag: '#9fb4dc', deep: '#334f8c' },
-  'Shorts': { tag: '#f0e08a', deep: '#a08a14' },
-  'Skor': { tag: '#d99780', deep: '#8f3f27' },
-  'Accessoarer': { tag: '#cbb7dc', deep: '#6a4f8a' },
+  'Överdelar': { tag: '#e2d9c6', deep: '#7d6c4c' },
+  'Tröjor': { tag: '#cac8ab', deep: '#5f5e3c' },
+  'Skjortor': { tag: '#c9d0d2', deep: '#4b5b66' },
+  'Jackor': { tag: '#d8c09f', deep: '#7f5634' },
+  'Byxor': { tag: '#d5cfc2', deep: '#665f52' },
+  'Jeans': { tag: '#b9c1cd', deep: '#2c3a55' },
+  'Shorts': { tag: '#e3d7bc', deep: '#86714a' },
+  'Skor': { tag: '#d3b6a2', deep: '#84452f' },
+  'Accessoarer': { tag: '#d3c7c3', deep: '#6a5653' },
 }

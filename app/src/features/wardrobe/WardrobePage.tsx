@@ -42,11 +42,11 @@ export function WardrobePage() {
         </div>
         <div className="mt-5 border-t-2 border-ink pt-4 flex flex-wrap gap-3 md:gap-4 items-center">
           {[
-            { k: 'Inköpsvärde', v: formatSEK(stats.totalPurchase), bg: '#efd27f', r: '-1.5deg' },
-            { k: 'Andrahandsvärde', v: formatSEK(stats.totalResale), bg: '#b9c79c', r: '1deg' },
-            { k: 'Burna totalt', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#e8b4a6', r: '-0.5deg' },
+            { k: 'Inköpsvärde', v: formatSEK(stats.totalPurchase), bg: '#e2d9c6', r: '-1.5deg' },
+            { k: 'Andrahandsvärde', v: formatSEK(stats.totalResale), bg: '#cac8ab', r: '1deg' },
+            { k: 'Burna totalt', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#b9c1cd', r: '-0.5deg' },
           ].map(s => (
-            <div key={s.k} className="px-3.5 py-2 shadow-[2px_3px_0_rgb(31_27_22/.85)] border-[1.5px] border-ink" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
+            <div key={s.k} className="px-3.5 py-2 border border-ink/70" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
               <div className="label text-ink-soft text-[9px]">{s.k}</div>
               <div className="font-display text-lg md:text-2xl leading-tight">{s.v}</div>
             </div>
