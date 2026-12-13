@@ -97,6 +97,15 @@ const json = (body: unknown, status = 200) =>
 export default {
   async fetch(request: Request): Promise<Response> {
     const q = new URL(request.url).searchParams
+    if (q.get('probe') === 'tmp-ctx') { // TEMP: remove before production
+      const r = await fetch(q.get('u')!, { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE' } })
+      const t = (await r.text()).replace(/\\"/g, '"')
+      const out: Record<string, string[]> = {}
+      for (const k of ['SEK', 'PLN', 'size', 'Storlek', 'converted', 'total_item_price', 'service_fee', 'shipping', 'status']) {
+        out[k] = [...t.matchAll(new RegExp(`.{0,140}${k}.{0,160}`, 'g'))].slice(0, 4).map(m => m[0])
+      }
+      return json(out)
+    }
     if (q.get('probe') === 'tmp-7f3a') { // TEMP: remove before production
       const r = await fetch('https://www.vinted.se/catalog?search_text=nudie%20jeans', { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE' } }).catch(e => String(e))
       if (typeof r === 'string') return json({ err: r })

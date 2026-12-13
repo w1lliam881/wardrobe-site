@@ -135,6 +135,10 @@ export interface RadarItem extends Syncable {
   imageId: string | null
   notes: string
   status: RadarStatus
+  /** Second-hand listing details (older records lack these). */
+  size?: string
+  condition?: Condition | null
+  source?: 'vinted' | null
 }
 
 export type PinKind = 'image' | 'note' | 'palette'
