@@ -118,7 +118,7 @@ const ROOTS: [string[], Category][] = [
   [['shorts'], 'Shorts'], [['boots', 'skor', 'sneakers', 'kängor', 'loafers'], 'Skor'], [['mössa', 'keps', 'halsduk', 'bälte', 'väska'], 'Accessoarer'],
 ]
 /** Finds the category inside compound words too; the root nearest the end wins ("jeansskjorta" is a shirt). */
-function categoryIn(text: string): Category | null {
+export function categoryIn(text: string): Category | null {
   for (const w of lc(text).split(/[\s,.!?]+/)) {
     let best: [number, Category] | null = null
     for (const [roots, cat] of ROOTS) for (const r of roots) {

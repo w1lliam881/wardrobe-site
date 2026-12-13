@@ -9,9 +9,11 @@ import { Sheet } from '../../ui/Sheet'
 import { ItemCard } from './ItemCard'
 import { ItemDetail } from './ItemDetail'
 import { ItemForm } from './ItemForm'
+import { BulkImport } from './BulkImport'
+import { IMPORT_TAG } from '../../lib/bulkImport'
 import { ExtraFilters, Toolbar } from './Toolbar'
 
-type Panel = { kind: 'detail'; id: string } | { kind: 'edit'; id: string } | { kind: 'new' } | { kind: 'filters' } | null
+type Panel = { kind: 'detail'; id: string } | { kind: 'edit'; id: string } | { kind: 'new' } | { kind: 'import' } | { kind: 'filters' } | null
 
 export function WardrobePage() {
   const items = useItems()
@@ -52,14 +54,20 @@ export function WardrobePage() {
 
       <div className="flex justify-between items-baseline mt-5 label text-muted">
         <span>{isFiltered ? `${shown.length} av ${stats.count} plagg` : `Visar alla ${stats.count}`}</span>
-        {isFiltered && <button onClick={() => setFilters(emptyFilters)} className="underline hover:text-stamp">Rensa allt</button>}
+        <span className="flex gap-4">
+          {isFiltered && <button onClick={() => setFilters(emptyFilters)} className="underline hover:text-stamp">Rensa allt</button>}
+          <button onClick={() => setPanel({ kind: 'import' })} className="underline hover:text-ink">Importera bilder</button>
+        </span>
       </div>
 
       {items && shown.length === 0 && (
         <div className="py-20 text-center">
           <p className="font-display text-3xl italic">{stats.count === 0 ? 'Arkivet är tomt.' : 'Inga plagg matchar.'}</p>
           <p className="mt-2 text-ink-soft">{stats.count === 0 ? 'Fota ditt första plagg liggande mot en lugn bakgrund.' : 'Prova att ta bort något filter.'}</p>
-          {stats.count === 0 && <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-5 py-3 bg-ink text-paper rounded-full">+ Första plagget</button>}
+          {stats.count === 0 && <div className="mt-6 flex justify-center gap-3">
+            <button onClick={() => setPanel({ kind: 'new' })} className="label px-5 py-3 bg-ink text-paper rounded-full">+ Första plagget</button>
+            <button onClick={() => setPanel({ kind: 'import' })} className="label px-5 py-3 border border-kraft-dark rounded-full">Importera zip</button>
+          </div>}
         </div>
       )}
 
@@ -81,6 +89,10 @@ export function WardrobePage() {
       </Sheet>
       <Sheet open={panel?.kind === 'new'} onClose={close} title="Nytt plagg">
         <ItemForm onDone={id => setPanel({ kind: 'detail', id })} />
+      </Sheet>
+      <Sheet open={panel?.kind === 'import'} onClose={close} title="Importera bilder">
+        <BulkImport knownBrands={[...new Set(all.map(i => i.brand).filter(Boolean))]}
+          onShow={() => { setFilters({ ...emptyFilters, query: IMPORT_TAG }); close() }} />
       </Sheet>
       <Sheet open={panel?.kind === 'detail' && !!current} onClose={close} title={current ? `Plagg · ${current.category}` : ''} wide>
         {current && <ItemDetail item={current} onEdit={() => setPanel({ kind: 'edit', id: current.id })} onDeleted={close} />}

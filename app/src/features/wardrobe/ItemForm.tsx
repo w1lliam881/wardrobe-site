@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { saveImage, saveItem, useImageUrl, type ItemDraft } from '../../db/repo'
 import { ImageError } from '../../lib/image'
+import { IMPORT_TAG } from '../../lib/bulkImport'
 import { CATEGORIES, CATEGORY_COLORS, COLORS, CONDITIONS, FITS, type Category, type Condition, type Fit, type Item } from '../../lib/types'
 import { Silhouette } from '../../ui/Silhouette'
 
@@ -38,7 +39,7 @@ export function ItemForm({ item, onDone }: { item?: Item; onDone: (id: string) =
     e.preventDefault()
     if (!d.brand.trim() && !d.model.trim()) { setError('Fyll i åtminstone märke eller modell.'); return }
     setBusy(true)
-    const id = await saveItem({ ...d, brand: d.brand.trim(), model: d.model.trim(), tags: tags.split(',').map(t => t.trim()).filter(Boolean) })
+    const id = await saveItem({ ...d, brand: d.brand.trim(), model: d.model.trim(), tags: tags.split(',').map(t => t.trim()).filter(t => t && t !== IMPORT_TAG) })
     onDone(id)
   }
 
