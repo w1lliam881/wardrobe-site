@@ -14,9 +14,15 @@ export interface Listing {
   reason?: string
   title?: string
   brand?: string
+  /** Asking price in the buyer's currency (SEK on vinted.se). */
   price?: number | null
-  totalPrice?: number | null
   currency?: string
+  /** Vinted's buyer protection fee and the cheapest shipping, when the page shows them. */
+  buyerFee?: number | null
+  shipping?: number | null
+  /** Price + fee + shipping. */
+  totalPrice?: number | null
+  category?: string
   size?: string
   condition?: string
   color?: string
@@ -37,7 +43,7 @@ const meta = (html: string, prop: string) =>
   html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']*)["']`, 'i'))?.[1]
   ?? html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, 'i'))?.[1]
 
-const CONDITION_URL: Record<string, string> = { NewCondition: 'Ny', UsedCondition: 'Bra', RefurbishedCondition: 'Bra', DamagedCondition: 'Sliten' }
+const CONDITION_URL: Record<string, string> = { NewCondition: 'Ny', DamagedCondition: 'Sliten' }
 
 /** Pulls listing details out of a Vinted item page: JSON-LD, embedded app data and Open Graph tags, whichever exist. */
 export function parseListing(html: string): Listing {
@@ -57,26 +63,34 @@ export function parseListing(html: string): Listing {
       out.description ??= p.description as string
       out.color ??= p.color as string
       out.size ??= p.size as string
+      out.category ??= p.category as string
       const cond = String(offers?.itemCondition ?? p.itemCondition ?? '').split('/').pop()
       if (cond && CONDITION_URL[cond]) out.condition ??= CONDITION_URL[cond]
       const img = p.image
       if (img) out.images ??= (Array.isArray(img) ? img : [img]).map(i => (typeof i === 'string' ? i : (i as { url?: string }).url ?? '')).filter(Boolean)
     } catch { /* ignore broken JSON-LD */ }
   }
-  // Embedded app state (often JSON inside a string, so quotes may be escaped).
+  // Embedded app state (JSON inside a string, so quotes are escaped). Vinted's own fields win over JSON-LD:
+  // they are in the buyer's currency and carry size and condition.
   const flat = html.replace(/\\"/g, '"')
+  const attr = new Map<string, string>()
+  for (const m of flat.matchAll(/"code":"(\w+)","data":\{[^{}]*?"value":"([^"]{1,200})"/g)) if (!attr.has(m[1])) attr.set(m[1], decode(m[2]))
+  if (attr.get('size')) out.size = attr.get('size')
+  if (attr.get('status')) out.condition = attr.get('status')
+  if (attr.get('brand')) out.brand = attr.get('brand')
+  if (attr.get('color')) out.color = attr.get('color')
+  const money = (re: RegExp) => { const m = flat.match(re); return m ? { amount: num(m[1]), currency: m[2] } : null }
+  const asking = money(/"originalAskingAmount":\{"amount":"([\d.]+)","currencyCode":"(\w+)"/)
+  if (asking?.amount) { out.price = asking.amount; out.currency = asking.currency }
+  const fee = money(/"buyerProtection":\{"originalPrice":\{[^{}]*\},"finalPrice":\{"amount":"([\d.]+)","currencyCode":"(\w+)"/)
+  const ship = money(/"shipping":\{"type":"shipping","originalPrice":\{[^{}]*\},"finalPrice":\{"amount":"([\d.]+)","currencyCode":"(\w+)"/)
+  if (fee && fee.currency === out.currency) out.buyerFee = fee.amount
+  if (ship && ship.currency === out.currency) out.shipping = ship.amount
+  if (out.price) out.totalPrice = out.price + (out.buyerFee ?? 0) + (out.shipping ?? 0)
   const field = (k: string) => flat.match(new RegExp(`"${k}"\\s*:\\s*"([^"]{1,300})"`))?.[1]
   out.title ??= field('title') && decode(field('title')!)
-  out.brand ??= field('brand_title') && decode(field('brand_title')!)
-  out.size ??= field('size_title') && decode(field('size_title')!)
-  out.condition = out.condition && out.condition !== 'Bra' ? out.condition : (field('status') && decode(field('status')!)) || out.condition
-  out.color ??= field('color1') && decode(field('color1')!)
-  const total = flat.match(/"total_item_price"\s*:\s*\{[^}]*"amount"\s*:\s*"?([\d.,]+)/)
-  if (total) out.totalPrice = num(total[1])
-  if (out.price == null) {
-    const p = flat.match(/"price"\s*:\s*\{[^}]*"amount"\s*:\s*"?([\d.,]+)/)
-    if (p) out.price = num(p[1])
-  }
+  out.category ??= field('category') && decode(field('category')!)
+
   // Open Graph as the last resort.
   out.title ??= meta(html, 'og:title') && decode(meta(html, 'og:title')!).replace(/\s*\|\s*Vinted.*$/i, '')
   out.description ??= meta(html, 'og:description') && decode(meta(html, 'og:description')!)
@@ -97,21 +111,6 @@ const json = (body: unknown, status = 200) =>
 export default {
   async fetch(request: Request): Promise<Response> {
     const q = new URL(request.url).searchParams
-    if (q.get('probe') === 'tmp-ctx') { // TEMP: remove before production
-      const r = await fetch(q.get('u')!, { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE' } })
-      const t = (await r.text()).replace(/\\"/g, '"')
-      const out: Record<string, string[]> = {}
-      for (const k of (q.get('k') ?? '').split(',')) {
-        out[k] = [...t.matchAll(new RegExp(`.{0,140}${k}.{0,160}`, 'g'))].slice(0, 4).map(m => m[0])
-      }
-      return json(out)
-    }
-    if (q.get('probe') === 'tmp-7f3a') { // TEMP: remove before production
-      const r = await fetch('https://www.vinted.se/catalog?search_text=nudie%20jeans', { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE' } }).catch(e => String(e))
-      if (typeof r === 'string') return json({ err: r })
-      const t = await r.text()
-      return json({ status: r.status, links: [...new Set(t.match(/https?:\/\/www\.vinted\.se\/items\/\d+[^"'\s<]*/g) ?? [])].slice(0, 5), rel: [...new Set(t.match(/\/items\/\d+-[a-z0-9-]+/g) ?? [])].slice(0, 5), len: t.length, head: t.slice(0, 300) })
-    }
     const image = q.get('image')
     if (image) {
       let u: URL

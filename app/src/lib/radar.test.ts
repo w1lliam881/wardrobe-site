@@ -35,6 +35,7 @@ describe('evaluateCandidate', () => {
     expect(fresh.verdict).toBe('vänta')
     expect(fresh.reasons.at(-1)).toMatch(/Sov på saken/)
     expect(run(cand({ category: 'Skjortor', colors: ['Vit'] }), big).verdict).toBe('köp')
+    expect(run(cand({ category: 'Skjortor', colors: ['Vit'], createdAt: '2026-12-09T00:00:00Z', source: 'vinted' }), big).verdict).toBe('köp')
   })
 })
 
@@ -46,5 +47,30 @@ describe('palette', () => {
   it('returns dominant colours, ignoring transparent pixels', () => {
     const px = [...Array(70).fill([20, 20, 20, 255]).flat(), ...Array(30).fill([250, 248, 240, 255]).flat(), ...Array(50).fill([200, 0, 0, 0]).flat()]
     expect(paletteFromPixels(px)).toEqual(['Svart', 'Vit'])
+  })
+})
+
+describe('budget and second hand', () => {
+  const big = [...wardrobe, mkItem({ id: 's', category: 'Skor', colors: ['Svart'] }), mkItem({ id: 's2', category: 'Skor', colors: ['Brun'] }),
+    mkItem({ id: 'b3', category: 'Byxor', colors: ['Grå'] }), mkItem({ id: 'b4', category: 'Jeans', colors: ['Svart'] }),
+    mkItem({ id: 'j', category: 'Jackor', colors: ['Brun'] }), mkItem({ id: 'a', category: 'Accessoarer', colors: ['Grå'] })]
+  const good = cand({ category: 'Skjortor', colors: ['Vit'], price: 400, extraCost: 90 })
+  const withBudget = (left: number) => evaluateCandidate({ candidate: good, items: big, wearLogs: [], outfits: [], today: '2026-12-10', budget: { monthly: 1000, spent: 1000 - left, left, month: 'december' } })
+
+  it('counts fees and shipping in the cost and says what is left', () => {
+    const e = withBudget(800)
+    expect(e.cost).toBe(490)
+    expect(e.budgetAfter).toBe(310)
+    expect(e.verdict).toBe('köp')
+    expect(e.reasons.at(-1)).toMatch(/Ryms i budgeten – 310 kr kvar i december/)
+  })
+  it('never says buy when it breaks the budget', () => {
+    const e = withBudget(300)
+    expect(e.verdict).not.toBe('köp')
+    expect(e.reasons[0]).toMatch(/Spräcker budgeten för december: 300 kr kvar, den kostar 490 kr/)
+  })
+  it('flags worn condition', () => {
+    const e = run(cand({ condition: 'Sliten' }))
+    expect(e.reasons.some(r => /slitet/.test(r))).toBe(true)
   })
 })

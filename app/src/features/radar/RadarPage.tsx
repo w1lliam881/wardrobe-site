@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { deleteRadar, saveItem, saveRadar, useImageUrl, useItems, useOutfits, useRadar, useWearLogs } from '../../db/repo'
+import { deleteRadar, saveItem, saveRadar, setSetting, useImageUrl, useItems, useOutfits, useRadar, useSetting, useWearLogs } from '../../db/repo'
+import { budgetState, interestProfile, type BudgetState } from '../../lib/budget'
 import { formatSEK, localDate } from '../../lib/format'
 import { evaluateCandidate, type Evaluation, type Verdict } from '../../lib/radar'
 import { CATEGORY_COLORS, type Item, type RadarItem } from '../../lib/types'
@@ -7,39 +8,49 @@ import { PageHeader } from '../../ui/PageHeader'
 import { Sheet } from '../../ui/Sheet'
 import { Silhouette } from '../../ui/Silhouette'
 import { ItemImage } from '../wardrobe/ItemImage'
+import { Assessment } from './Assessment'
+import { ImportError, importVinted, type Imported } from './importVinted'
 import { RadarForm } from './RadarForm'
+import { VERDICT } from './verdict'
 
-export const VERDICT: Record<Verdict, { label: string; color: string; rot: number; line: string }> = {
-  'köp': { label: 'Köp', color: '#4a8563', rot: -8, line: 'Den gör garderoben bättre.' },
-  'vänta': { label: 'Vänta', color: '#a07a1f', rot: 5, line: 'Inte än. Låt den ligga kvar.' },
-  'skippa': { label: 'Skippa', color: '#c4561a', rot: -4, line: 'Du klarar dig utan den.' },
-}
-
-type Panel = { kind: 'new' } | { kind: 'edit'; item: RadarItem } | null
+type Panel = { kind: 'new'; imported?: Imported } | { kind: 'edit'; item: RadarItem } | null
 
 export function RadarPage() {
   const items = useItems() ?? []
   const outfits = useOutfits() ?? []
   const wearLogs = useWearLogs()
   const radar = useRadar()
+  const budgetSetting = useSetting('monthlyBudget')
   const today = localDate()
   const [panel, setPanel] = useState<Panel>(null)
   const [showDone, setShowDone] = useState(false)
 
+  const budget = budgetState(budgetSetting ? Number(budgetSetting) : null, items, today)
+  const ctx = useMemo(() => ({ items, wearLogs, outfits, today, budget }), [items, wearLogs, outfits, today, budget?.monthly, budget?.spent])
   const watching = radar.filter(r => r.status === 'watching').sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const done = radar.filter(r => r.status !== 'watching').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  const evals = useMemo(() => new Map(watching.map(r => [r.id, evaluateCandidate({ candidate: r, items, wearLogs, outfits, today })])), [watching, items, wearLogs, outfits, today])
+  const evals = useMemo(() => new Map(watching.map(r => [r.id, evaluateCandidate({ candidate: r, ...ctx })])), [watching, ctx])
   const tally = (v: Verdict) => [...evals.values()].filter(e => e.verdict === v).length
-  const sum = watching.reduce((s, r) => s + (r.price ?? 0), 0)
+  const sum = [...evals.values()].reduce((s, e) => s + (e.cost ?? 0), 0)
   const saved = done.filter(r => r.status === 'dropped').reduce((s, r) => s + (r.price ?? 0), 0)
+  const order = [...radar].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const profile = interestProfile(radar)
+  const knownBrands = [...new Set(items.map(i => i.brand).filter(Boolean))]
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
       <PageHeader dept="05" title="Ra" accent="dar" right={<span>{watching.length} på radarn</span>}
-        intro="Saker du funderar på att köpa. Stylisten bedömer varje sak ärligt mot det du redan äger: köp, vänta eller skippa." />
+        intro="Klistra in en Vinted-länk – eller lägg in något du sett i en butik. Stylisten bedömer det ärligt mot det du redan äger och din budget." />
+
+      <PasteBox knownBrands={knownBrands} onImported={imp => setPanel({ kind: 'new', imported: imp })} onManual={() => setPanel({ kind: 'new' })} />
+
+      <div className="mt-8 grid gap-6 md:grid-cols-[1.2fr_1fr] items-start">
+        <BudgetBar budget={budget} />
+        {profile.count >= 3 && <Profile p={profile} />}
+      </div>
 
       {watching.length > 0 && (
-        <div className="grid grid-cols-[1fr_1fr_1fr_1.7fr] border-y-2 border-ink divide-x divide-kraft-dark text-center">
+        <div className="mt-8 grid grid-cols-[1fr_1fr_1fr_1.7fr] border-y-2 border-ink divide-x divide-kraft-dark text-center">
           {(['köp', 'vänta', 'skippa'] as Verdict[]).map(v => (
             <div key={v} className="py-3"><div className="font-display text-3xl" style={{ color: VERDICT[v].color }}>{tally(v)}</div><div className="label text-[9px] text-muted">{VERDICT[v].label}</div></div>
           ))}
@@ -48,14 +59,10 @@ export function RadarPage() {
       )}
 
       {watching.length === 0 ? (
-        <div className="py-14 max-w-lg">
-          <p className="font-display text-3xl italic">Radarn är tom.</p>
-          <p className="mt-2 text-ink-soft">Ser du något du vill ha? Lägg in det här innan du köper – så får du veta om det passar med resten.</p>
-          <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-6 py-3.5 bg-ink text-paper hover:bg-stamp">Lägg till en spaning</button>
-        </div>
+        <p className="py-10 text-ink-soft max-w-lg">Radarn är tom. Ser du något du vill ha – klistra in länken ovan innan du köper.</p>
       ) : (
         <ol className="mt-8 grid gap-7 md:gap-9 lg:grid-cols-2">
-          {watching.map((r, n) => <Ticket key={r.id} r={r} e={evals.get(r.id)!} n={[...radar].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).indexOf(r) + 1} items={items} onEdit={() => setPanel({ kind: 'edit', item: r })} today={today} index={n} />)}
+          {watching.map((r, n) => <Ticket key={r.id} r={r} e={evals.get(r.id)!} n={order.indexOf(r) + 1} items={items} onEdit={() => setPanel({ kind: 'edit', item: r })} today={today} index={n} />)}
         </ol>
       )}
 
@@ -81,26 +88,114 @@ export function RadarPage() {
         </section>
       )}
 
-      <button onClick={() => setPanel({ kind: 'new' })} aria-label="Lägg till spaning"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_5px_0_#9a440c,0_12px_24px_rgb(0_0_0/.15)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
-        <span className="font-display text-3xl leading-none -mt-1">+</span>
-      </button>
-
-      <Sheet open={panel !== null} onClose={() => setPanel(null)} title={panel?.kind === 'edit' ? 'Redigera spaning' : 'Ny spaning'}>
-        {panel && <RadarForm key={panel.kind === 'edit' ? panel.item.id : 'new'} item={panel.kind === 'edit' ? panel.item : undefined} onDone={() => setPanel(null)} />}
+      <Sheet open={panel !== null} onClose={() => setPanel(null)} wide
+        title={panel?.kind === 'edit' ? 'Redigera spaning' : panel?.imported ? 'Bedömning av annonsen' : 'Ny spaning'}>
+        {panel && <RadarForm key={panel.kind === 'edit' ? panel.item.id : panel.imported?.draft.url ?? 'new'} ctx={ctx}
+          item={panel.kind === 'edit' ? panel.item : undefined}
+          initial={panel.kind === 'new' ? panel.imported?.draft : undefined}
+          guessed={panel.kind === 'new' ? panel.imported?.guessed : undefined}
+          warning={panel.kind === 'new' ? panel.imported?.warning : undefined}
+          onDone={() => setPanel(null)} />}
       </Sheet>
     </div>
   )
 }
 
+function PasteBox({ knownBrands, onImported, onManual }: { knownBrands: string[]; onImported: (i: Imported) => void; onManual: () => void }) {
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
+
+  async function go(value = text) {
+    if (!value.trim()) { setError('Klistra in en länk först.'); return }
+    setBusy(true); setError(null)
+    try { onImported(await importVinted(value, knownBrands)); setText('') }
+    catch (e) { setError(e instanceof ImportError ? e.message : 'Något gick fel. Försök igen.') }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <section aria-label="Bedöm en annons" className="relative bg-[#fbfbf8] border-[1.5px] border-ink p-4 md:p-6 shadow-[6px_6px_0_#222]">
+      <label htmlFor="vinted-link" className="font-display text-2xl md:text-3xl leading-tight block">Bedöm en annons</label>
+      <p className="mt-1 text-[14px] text-ink-soft">Kopiera länken i Vinted (Dela → Kopiera länk) och klistra in den här.</p>
+      <form onSubmit={e => { e.preventDefault(); go() }} className="mt-4 flex flex-col sm:flex-row gap-2">
+        <input id="vinted-link" value={text} onChange={e => setText(e.target.value)} inputMode="url" autoComplete="off" placeholder="https://www.vinted.se/items/…"
+          className="flex-1 min-w-0 bg-paper border-b-2 border-ink px-2 py-2.5 text-[16px] outline-none focus:bg-white placeholder:text-muted/70" />
+        <div className="flex gap-2">
+          {canPaste && (
+            <button type="button" disabled={busy} onClick={async () => { try { const t = await navigator.clipboard.readText(); setText(t); go(t) } catch { setError('Kunde inte läsa urklipp – klistra in i fältet i stället.') } }}
+              className="label px-4 py-3 border border-ink hover:bg-ink hover:text-paper disabled:opacity-40">Klistra in</button>
+          )}
+          <button disabled={busy} className="flex-1 sm:flex-none label px-6 py-3 bg-ink text-paper hover:bg-stamp disabled:opacity-60">{busy ? 'Läser annonsen…' : 'Bedöm'}</button>
+        </div>
+      </form>
+      {error && <p role="alert" className="mt-2 text-stamp text-sm">{error}</p>}
+      <button onClick={onManual} className="mt-3 text-[13px] text-ink-soft underline decoration-kraft-dark underline-offset-2 hover:text-stamp">Eller lägg in något utan länk</button>
+    </section>
+  )
+}
+
+function BudgetBar({ budget }: { budget: BudgetState | null }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(budget ? String(budget.monthly) : '')
+  const save = async () => { const n = Math.round(Number(value.replace(/\s/g, ''))); await setSetting('monthlyBudget', n > 0 ? String(n) : null); setEditing(false) }
+
+  if (editing || !budget) return (
+    <form onSubmit={e => { e.preventDefault(); save() }} className="border border-dashed border-ink/40 p-4">
+      <label className="block">
+        <span className="font-display text-xl">Budget för kläder per månad</span>
+        <span className="block text-[13px] text-ink-soft">Köp under månaden räknas från inköpsdatumet på plaggen.</span>
+        <span className="mt-3 flex items-center gap-2">
+          <input inputMode="numeric" value={value} onChange={e => setValue(e.target.value)} placeholder="t.ex. 1500" className="w-32 bg-transparent border-b-2 border-ink py-1 text-[18px] outline-none tabular-nums" />
+          <span className="text-ink-soft">kr</span>
+          <button className="ml-auto label px-4 py-2 bg-ink text-paper hover:bg-stamp">Spara</button>
+          {budget && <button type="button" onClick={() => setEditing(false)} className="label px-2 py-2 text-muted">Avbryt</button>}
+        </span>
+      </label>
+    </form>
+  )
+  const pct = Math.min(100, Math.max(0, (budget.spent / budget.monthly) * 100))
+  return (
+    <section aria-label="Budget">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-xl capitalize">Budget, {budget.month}</h2>
+        <button onClick={() => { setValue(String(budget.monthly)); setEditing(true) }} className="label text-[10px] text-muted hover:text-stamp">Ändra</button>
+      </div>
+      <div className="mt-2 h-3 bg-kraft/70 rounded-[3px] overflow-hidden" role="img" aria-label={`${formatSEK(budget.spent)} av ${formatSEK(budget.monthly)} använt`}>
+        <div className="h-full rounded-r-[3px]" style={{ width: `${pct}%`, background: budget.left < 0 ? '#c4561a' : '#46443f' }} />
+      </div>
+      <p className="mt-1.5 text-[14px] text-ink-soft tabular-nums">
+        {budget.left >= 0 ? <><span className="text-ink font-medium">{formatSEK(budget.left)} kvar</span> av {formatSEK(budget.monthly)} · {formatSEK(budget.spent)} handlat</>
+          : <><span className="text-stamp font-medium">{formatSEK(-budget.left)} över</span> budgeten på {formatSEK(budget.monthly)}</>}
+      </p>
+    </section>
+  )
+}
+
+function Profile({ p }: { p: ReturnType<typeof interestProfile> }) {
+  const list = (xs: [string, number][]) => xs.map(([k]) => k.toLocaleLowerCase('sv-SE')).join(', ')
+  return (
+    <section aria-label="Det du spanar på" className="border-l-2 border-stamp pl-4">
+      <h2 className="font-display text-xl">Det du spanar på</h2>
+      <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
+        Mest <span className="text-ink">{list(p.categories)}</span>{p.colors.length > 0 && <>, oftast i <span className="text-ink">{list(p.colors)}</span></>}.
+        {p.brands.length > 0 && <> Märken som återkommer: <span className="text-ink">{p.brands.map(([b, n]) => (n > 1 ? `${b} ×${n}` : b)).join(', ')}</span>.</>}
+        {p.avgPrice != null && <> Snittpris {formatSEK(p.avgPrice)}.</>}
+        {(p.dropped > 0 || p.bought > 0) && <> Du har släppt {p.dropped} och köpt {p.bought}.</>}
+      </p>
+    </section>
+  )
+}
+
 function Ticket({ r, e, n, items, onEdit, today, index }: { r: RadarItem; e: Evaluation; n: number; items: Item[]; onEdit: () => void; today: string; index: number }) {
   const url = useImageUrl(r.imageId, 'thumb')
-  const v = VERDICT[e.verdict]
   const partners = e.partners.map(id => items.find(i => i.id === id)).filter((i): i is Item => !!i).slice(0, 6)
   const [confirm, setConfirm] = useState(false)
 
   async function bought() {
-    await saveItem({ brand: r.brand, model: r.model, category: r.category, size: '', colors: r.colors, fit: null, condition: 'Ny', purchasePrice: r.price, resaleValue: null, purchaseDate: today, tags: [], notes: r.notes, imageId: r.imageId })
+    await saveItem({ brand: r.brand, model: r.model, category: r.category, size: r.size ?? '', colors: r.colors, fit: null, condition: r.condition ?? (r.source === 'vinted' ? null : 'Ny'),
+      purchasePrice: e.cost ?? r.price, resaleValue: null, purchaseDate: today, tags: r.source === 'vinted' ? ['vinted', 'second hand'] : [], notes: r.notes, imageId: r.imageId })
     await saveRadar({ ...r, status: 'bought' })
   }
 
@@ -108,33 +203,22 @@ function Ticket({ r, e, n, items, onEdit, today, index }: { r: RadarItem; e: Eva
     <li className="ticket min-w-0 relative pl-6 pr-5 py-5 md:pl-8 md:pr-7 md:py-6 shadow-[0_14px_24px_-18px_rgb(40_40_30/.5)]" style={{ rotate: `${index % 2 ? 0.4 : -0.4}deg` }}>
       <div className="absolute left-[14px] top-3 bottom-3 border-l border-dashed border-ink/20" aria-hidden />
       <div className="flex flex-wrap gap-x-3 justify-between label text-[9px] text-muted">
-        <span>Spaning {String(n).padStart(2, '0')}</span>
+        <span>Spaning {String(n).padStart(2, '0')}{r.source === 'vinted' && <span style={{ color: '#007782' }}> · Vinted</span>}</span>
         <span>{e.daysOnRadar === 0 ? 'Tillagd idag' : `${e.daysOnRadar} ${e.daysOnRadar === 1 ? 'dag' : 'dagar'} på radarn`}</span>
       </div>
       <div className="mt-3 flex gap-4 md:gap-6">
-        <div className="w-20 min-[370px]:w-28 md:w-36 shrink-0 aspect-[4/5] p-2" style={{ background: CATEGORY_COLORS[r.category].tag }}>
-          {url ? <img src={url} alt="" className="h-full w-full object-contain" /> : <Silhouette category={r.category} color={r.colors[0]} className="h-full w-full" />}
+        <div className="w-20 min-[370px]:w-24 md:w-28 shrink-0 aspect-[4/5] overflow-hidden" style={{ background: CATEGORY_COLORS[r.category].tag }}>
+          {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <Silhouette category={r.category} color={r.colors[0]} className="h-full w-full p-2" />}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="label text-[10px] text-ink-soft">{r.brand}</div>
-          <h3 className="font-display text-2xl md:text-3xl leading-[1.05]">{r.model}</h3>
-          <div className="mt-1 font-display text-xl">{formatSEK(r.price)}</div>
-          <div className="mt-3 flex items-center gap-3">
-            <span key={e.verdict} className="verdict stamp-hit text-[28px] min-[370px]:text-[34px] md:text-[42px]" style={{ color: v.color, rotate: `${v.rot}deg` }}>{v.label}</span>
-          </div>
-          <p className="mt-2 font-display italic text-ink-soft leading-snug">{v.line}</p>
+          <div className="label text-[10px] text-ink-soft truncate">{r.brand}</div>
+          <h3 className="font-display text-2xl md:text-[28px] leading-[1.05]">{r.model}</h3>
+          <div className="mt-1 text-[14px] text-ink-soft">{[r.size && `Stl ${r.size}`, r.condition, r.category].filter(Boolean).join(' · ')}</div>
+          <div className="mt-1 font-display text-xl">{formatSEK(e.cost ?? r.price)}{!!r.extraCost && <span className="text-[13px] font-sans text-muted"> inkl. avgift och frakt</span>}</div>
         </div>
       </div>
-
-      <dl className="mt-5 grid grid-cols-3 border-y border-ink/80 divide-x divide-kraft-dark text-center">
-        <div className="py-2"><dt className="label text-[8px] text-muted">Nya kombos</dt><dd className="font-display text-xl">{e.newCombos}</dd></div>
-        <div className="py-2"><dt className="label text-[8px] text-muted">Dubbletter</dt><dd className="font-display text-xl">{e.duplicates.length}</dd></div>
-        <div className="py-2"><dt className="label text-[8px] text-muted">Per användning</dt><dd className="font-display text-xl">{e.estCpw === null ? '–' : `≈${formatSEK(e.estCpw)}`}</dd></div>
-      </dl>
-
-      <ul className="mt-4 space-y-1.5">
-        {e.reasons.map(t => <li key={t} className="flex gap-2 text-[14px] leading-snug text-ink-soft"><span className="mt-[1px]" style={{ color: v.color }}>—</span><span>{t}</span></li>)}
-      </ul>
+      <div className="mt-5"><Assessment e={e} price={null} extra={null} compact /></div>
+      {e.budgetAfter != null && <p className={`mt-3 text-[13px] tabular-nums ${e.budgetAfter < 0 ? 'text-stamp' : 'text-ink-soft'}`}>Kvar i budgeten efter köp: {formatSEK(e.budgetAfter)}</p>}
 
       {partners.length > 0 && (
         <div className="mt-4">
@@ -152,8 +236,9 @@ function Ticket({ r, e, n, items, onEdit, today, index }: { r: RadarItem; e: Eva
           : <button onClick={bought} className="label px-4 py-2.5 bg-[#4a8563] text-paper">Lägg in i garderoben ✓</button>}
         <button onClick={() => saveRadar({ ...r, status: 'dropped' })} className="label px-4 py-2.5 border border-ink hover:bg-ink hover:text-paper">Släpp den</button>
         <button onClick={onEdit} className="label px-3 py-2.5 text-muted hover:text-stamp">Redigera</button>
-        {r.url && /^https?:\/\//.test(r.url) && <a href={r.url} target="_blank" rel="noreferrer noopener" className="label px-3 py-2.5 text-muted hover:text-stamp ml-auto">Butiken ↗</a>}
+        {r.url && /^https?:\/\//.test(r.url) && <a href={r.url} target="_blank" rel="noreferrer noopener" className="label px-3 py-2.5 text-muted hover:text-stamp ml-auto">{r.source === 'vinted' ? 'Öppna på Vinted' : 'Butiken'} ↗</a>}
       </div>
     </li>
   )
 }
+

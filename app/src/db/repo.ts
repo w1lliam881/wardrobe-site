@@ -239,3 +239,19 @@ export async function deletePin(id: string): Promise<void> {
 export async function imageThumb(id: string): Promise<Blob | undefined> {
   return (await db.images.get(id))?.thumb
 }
+
+// ── Settings ─────────────────────────────────────────────────────────────
+
+export function useSetting(key: string): string | null | undefined {
+  return useLiveQuery(async () => (await db.meta.get(key))?.value ?? null, [key])
+}
+
+export async function setSetting(key: string, value: string | null): Promise<void> {
+  if (value === null) await db.meta.delete(key)
+  else await db.meta.put({ key, value })
+}
+
+/** Stores a photo fetched from elsewhere (already a Blob). */
+export async function saveImageBlob(blob: Blob): Promise<string> {
+  return saveImage(blob)
+}

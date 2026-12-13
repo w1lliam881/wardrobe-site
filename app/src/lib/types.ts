@@ -139,6 +139,8 @@ export interface RadarItem extends Syncable {
   size?: string
   condition?: Condition | null
   source?: 'vinted' | null
+  /** Fees and shipping on top of the price (Vinted buyer protection + shipping). */
+  extraCost?: number | null
 }
 
 export type PinKind = 'image' | 'note' | 'palette'

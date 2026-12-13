@@ -1,5 +1,6 @@
 import { colorPairScore, suggestOutfits } from './stylist/engine'
 import { slotOf } from './outfits'
+import { costOf, type BudgetState } from './budget'
 import type { Item, Outfit, RadarItem, WearLog } from './types'
 
 export type Verdict = 'köp' | 'vänta' | 'skippa'
@@ -13,6 +14,9 @@ export interface Evaluation {
   fillsGap: boolean
   estCpw: number | null
   daysOnRadar: number
+  /** Price incl. fees and shipping, and what is left of the month's budget after buying. */
+  cost: number | null
+  budgetAfter: number | null
   reasons: string[]
 }
 
@@ -29,7 +33,7 @@ export function toItem(r: RadarItem): Item {
 }
 
 /** An honest buy/wait/skip verdict for a possible purchase, computed from the wardrobe the person already owns. */
-export function evaluateCandidate({ candidate, items: all, wearLogs, outfits, today }: { candidate: RadarItem; items: Item[]; wearLogs: WearLog[]; outfits: Outfit[]; today: string }): Evaluation {
+export function evaluateCandidate({ candidate, items: all, wearLogs, outfits, today, budget = null }: { candidate: RadarItem; items: Item[]; wearLogs: WearLog[]; outfits: Outfit[]; today: string; budget?: BudgetState | null }): Evaluation {
   const items = all.filter(i => i.deletedAt === null)
   const me = toItem(candidate)
   const slot = slotOf(candidate.category)
@@ -75,13 +79,32 @@ export function evaluateCandidate({ candidate, items: all, wearLogs, outfits, to
   const perYear = peers.length
     ? peers.reduce((s, i) => s + (counts.get(i.id) ?? 0) * 365 / Math.max(30, days(i.createdAt, today)), 0) / peers.length
     : 30
-  const estCpw = candidate.price ? Math.round(candidate.price / Math.max(4, perYear)) : null
+  const estCpw = costOf(candidate) ? Math.round(costOf(candidate)! / Math.max(4, perYear)) : null
+
+  if (candidate.condition === 'Sliten') { score -= 0.5; reasons.push('Skicket är slitet enligt annonsen – kolla bilderna noga.') }
+
+  const cost = costOf(candidate)
+  let budgetAfter: number | null = null
+  let overBudget = false
+  if (budget && cost != null) {
+    budgetAfter = budget.left - cost
+    if (budgetAfter < 0) {
+      overBudget = true
+      score -= budgetAfter < -budget.monthly * 0.5 ? 3 : 1.5
+      reasons.unshift(budget.left <= 0
+        ? `Budgeten för ${budget.month} är redan slut.`
+        : `Spräcker budgeten för ${budget.month}: ${Math.round(budget.left)} kr kvar, den kostar ${cost} kr.`)
+    }
+  }
 
   const daysOnRadar = days(candidate.createdAt, today)
   if (daysOnRadar >= 14 && score > 0) { score += 0.5; reasons.push(`Du har velat ha den i ${daysOnRadar} dagar – det är inget impulsköp.`) }
 
   let verdict: Verdict = score >= 2.5 ? 'köp' : score <= 0 ? 'skippa' : 'vänta'
-  if (verdict === 'köp' && daysOnRadar < 3 && !fillsGap) { verdict = 'vänta'; reasons.push('Ny på radarn. Sov på saken ett par dagar.') }
+  // Second-hand listings sell fast, so they skip the cooling-off rule (the budget rule still applies).
+  if (verdict === 'köp' && daysOnRadar < 3 && !fillsGap && candidate.source !== 'vinted') { verdict = 'vänta'; reasons.push('Ny på radarn. Sov på saken ett par dagar.') }
+  if (verdict === 'köp' && overBudget) verdict = 'vänta'
+  if (budget && budgetAfter != null && budgetAfter >= 0 && verdict !== 'skippa') reasons.push(`Ryms i budgeten – ${Math.round(budgetAfter)} kr kvar i ${budget.month} efter köpet.`)
   if (items.length === 0) { verdict = 'vänta'; reasons.splice(0, reasons.length, 'Lägg in din garderob först, så kan den bedömas på riktigt.') }
-  return { verdict, score, newCombos, partners, duplicates, fillsGap, estCpw, daysOnRadar, reasons: reasons.slice(0, 4) }
+  return { verdict, score, newCombos, partners, duplicates, fillsGap, estCpw, daysOnRadar, cost, budgetAfter, reasons: reasons.slice(0, 5) }
 }
