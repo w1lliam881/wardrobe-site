@@ -39,7 +39,7 @@ export function RadarPage() {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <PageHeader dept="05" title="Ra" accent="dar" right={<span>{watching.length} på radarn</span>}
+      <PageHeader title="Radar" right={<span>{watching.length} på radarn</span>}
         intro="Klistra in en Vinted-länk – eller lägg in något du sett i en butik. Stylisten bedömer det ärligt mot det du redan äger och din budget." />
 
       <PasteBox knownBrands={knownBrands} onImported={imp => setPanel({ kind: 'new', imported: imp })} onManual={() => setPanel({ kind: 'new' })} />
@@ -50,7 +50,7 @@ export function RadarPage() {
       </div>
 
       {watching.length > 0 && (
-        <div className="mt-8 grid grid-cols-[1fr_1fr_1fr_1.7fr] border-y-2 border-ink divide-x divide-kraft-dark text-center">
+        <div className="mt-8 grid grid-cols-[1fr_1fr_1fr_1.7fr] border-y border-kraft-dark divide-x divide-kraft-dark text-center">
           {(['köp', 'vänta', 'skippa'] as Verdict[]).map(v => (
             <div key={v} className="py-3"><div className="font-display text-3xl" style={{ color: VERDICT[v].color }}>{tally(v)}</div><div className="label text-[9px] text-muted">{VERDICT[v].label}</div></div>
           ))}
@@ -76,7 +76,7 @@ export function RadarPage() {
             <ul className="mt-3 divide-y divide-dashed divide-ink/15">
               {done.map(r => (
                 <li key={r.id} className="py-2.5 flex items-center gap-3">
-                  <span className="stamp text-[9px]" style={{ color: r.status === 'bought' ? '#4a8563' : '#6c6c6c' }}>{r.status === 'bought' ? 'Köpt' : 'Släppt'}</span>
+                  <span className="stamp text-[11.5px]" style={{ color: r.status === 'bought' ? 'var(--v-kop)' : 'var(--color-muted)' }}>{r.status === 'bought' ? 'Köpt' : 'Släppt'}</span>
                   <span className="flex-1 min-w-0 truncate font-display text-lg">{r.model || r.brand}</span>
                   <span className="label text-[10px] text-muted">{formatSEK(r.price)}</span>
                   <button onClick={() => saveRadar({ ...r, status: 'watching' })} className="label text-[10px] px-2 py-1 hover:text-stamp">Tillbaka</button>
@@ -116,18 +116,18 @@ function PasteBox({ knownBrands, onImported, onManual }: { knownBrands: string[]
   }
 
   return (
-    <section aria-label="Bedöm en annons" className="relative bg-[#fbfbf8] border-[1.5px] border-ink p-4 md:p-6 shadow-[6px_6px_0_#222]">
-      <label htmlFor="vinted-link" className="font-display text-2xl md:text-3xl leading-tight block">Bedöm en annons</label>
+    <section aria-label="Bedöm en annons" className="relative bg-card rounded-[28px] p-5 md:p-7 shadow-[var(--lift)]">
+      <label htmlFor="vinted-link" className="font-display font-bold text-2xl md:text-3xl leading-tight block">Bedöm en annons</label>
       <p className="mt-1 text-[14px] text-ink-soft">Kopiera länken i Vinted (Dela → Kopiera länk) och klistra in den här.</p>
       <form onSubmit={e => { e.preventDefault(); go() }} className="mt-4 flex flex-col sm:flex-row gap-2">
         <input id="vinted-link" value={text} onChange={e => setText(e.target.value)} inputMode="url" autoComplete="off" placeholder="https://www.vinted.se/items/…"
-          className="flex-1 min-w-0 bg-paper border-b-2 border-ink px-2 py-2.5 text-[16px] outline-none focus:bg-white placeholder:text-muted/70" />
+          className="flex-1 min-w-0 rounded-full bg-paper px-5 py-3 text-[16px] outline-none focus:ring-2 focus:ring-brass placeholder:text-muted/80" />
         <div className="flex gap-2">
           {canPaste && (
             <button type="button" disabled={busy} onClick={async () => { try { const t = await navigator.clipboard.readText(); setText(t); go(t) } catch { setError('Kunde inte läsa urklipp – klistra in i fältet i stället.') } }}
-              className="label px-4 py-3 border border-ink hover:bg-ink hover:text-paper disabled:opacity-40">Klistra in</button>
+              className="rounded-full px-5 py-3 text-[14.5px] font-semibold bg-kraft hover:bg-kraft-dark/60 disabled:opacity-40">Klistra in</button>
           )}
-          <button disabled={busy} className="flex-1 sm:flex-none label px-6 py-3 bg-ink text-paper hover:bg-stamp disabled:opacity-60">{busy ? 'Läser annonsen…' : 'Bedöm'}</button>
+          <button disabled={busy} className="flex-1 sm:flex-none rounded-full px-7 py-3 text-[14.5px] font-semibold bg-brass text-paper hover:brightness-105 disabled:opacity-60">{busy ? 'Läser annonsen…' : 'Bedöm'}</button>
         </div>
       </form>
       {error && <p role="alert" className="mt-2 text-stamp text-sm">{error}</p>}
@@ -142,14 +142,14 @@ function BudgetBar({ budget }: { budget: BudgetState | null }) {
   const save = async () => { const n = Math.round(Number(value.replace(/\s/g, ''))); await setSetting('monthlyBudget', n > 0 ? String(n) : null); setEditing(false) }
 
   if (editing || !budget) return (
-    <form onSubmit={e => { e.preventDefault(); save() }} className="border border-dashed border-ink/40 p-4">
+    <form onSubmit={e => { e.preventDefault(); save() }} className="rounded-3xl bg-card p-5 shadow-[var(--lift)]">
       <label className="block">
         <span className="font-display text-xl">Budget för kläder per månad</span>
         <span className="block text-[13px] text-ink-soft">Köp under månaden räknas från inköpsdatumet på plaggen.</span>
         <span className="mt-3 flex items-center gap-2">
-          <input inputMode="numeric" value={value} onChange={e => setValue(e.target.value)} placeholder="t.ex. 1500" className="w-32 bg-transparent border-b-2 border-ink py-1 text-[18px] outline-none tabular-nums" />
+          <input inputMode="numeric" value={value} onChange={e => setValue(e.target.value)} placeholder="t.ex. 1500" className="w-32 bg-transparent border-b border-kraft-dark py-1 text-[18px] outline-none tabular-nums" />
           <span className="text-ink-soft">kr</span>
-          <button className="ml-auto label px-4 py-2 bg-ink text-paper hover:bg-stamp">Spara</button>
+          <button className="ml-auto label px-4 py-2 bg-ink text-paper hover:bg-stamp rounded-full">Spara</button>
           {budget && <button type="button" onClick={() => setEditing(false)} className="label px-2 py-2 text-muted">Avbryt</button>}
         </span>
       </label>
@@ -159,11 +159,11 @@ function BudgetBar({ budget }: { budget: BudgetState | null }) {
   return (
     <section aria-label="Budget">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-xl capitalize">Budget, {budget.month}</h2>
+        <h2 className="font-display font-bold text-xl capitalize">Budget, {budget.month}</h2>
         <button onClick={() => { setValue(String(budget.monthly)); setEditing(true) }} className="label text-[10px] text-muted hover:text-stamp">Ändra</button>
       </div>
-      <div className="mt-2 h-3 bg-kraft/70 rounded-[3px] overflow-hidden" role="img" aria-label={`${formatSEK(budget.spent)} av ${formatSEK(budget.monthly)} använt`}>
-        <div className="h-full rounded-r-[3px]" style={{ width: `${pct}%`, background: budget.left < 0 ? '#c4561a' : '#46443f' }} />
+      <div className="mt-2 h-3 bg-kraft rounded-full overflow-hidden" role="img" aria-label={`${formatSEK(budget.spent)} av ${formatSEK(budget.monthly)} använt`}>
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: budget.left < 0 ? 'var(--v-skippa)' : 'var(--color-brass)' }} />
       </div>
       <p className="mt-1.5 text-[14px] text-ink-soft tabular-nums">
         {budget.left >= 0 ? <><span className="text-ink font-medium">{formatSEK(budget.left)} kvar</span> av {formatSEK(budget.monthly)} · {formatSEK(budget.spent)} handlat</>
@@ -200,10 +200,10 @@ function Ticket({ r, e, n, items, onEdit, today, index }: { r: RadarItem; e: Eva
   }
 
   return (
-    <li className="ticket min-w-0 relative pl-6 pr-5 py-5 md:pl-8 md:pr-7 md:py-6 shadow-[0_14px_24px_-18px_rgb(40_40_30/.5)]" style={{ rotate: `${index % 2 ? 0.4 : -0.4}deg` }}>
+    <li className="ticket min-w-0 relative pl-6 pr-5 py-5 md:pl-8 md:pr-7 md:py-6 shadow-[var(--lift)]" style={{ rotate: `${index % 2 ? 0.4 : -0.4}deg` }}>
       <div className="absolute left-[14px] top-3 bottom-3 border-l border-dashed border-ink/20" aria-hidden />
       <div className="flex flex-wrap gap-x-3 justify-between label text-[9px] text-muted">
-        <span>Spaning {String(n).padStart(2, '0')}{r.source === 'vinted' && <span style={{ color: '#007782' }}> · Vinted</span>}</span>
+        <span>Spaning {String(n).padStart(2, '0')}{r.source === 'vinted' && <span style={{ color: 'var(--vinted)' }}> · Vinted</span>}</span>
         <span>{e.daysOnRadar === 0 ? 'Tillagd idag' : `${e.daysOnRadar} ${e.daysOnRadar === 1 ? 'dag' : 'dagar'} på radarn`}</span>
       </div>
       <div className="mt-3 flex gap-4 md:gap-6">
@@ -232,9 +232,9 @@ function Ticket({ r, e, n, items, onEdit, today, index }: { r: RadarItem; e: Eva
 
       <div className="mt-5 flex flex-wrap gap-2">
         {!confirm
-          ? <button onClick={() => setConfirm(true)} className="label px-4 py-2.5 bg-ink text-paper hover:bg-stamp">Jag köpte den</button>
-          : <button onClick={bought} className="label px-4 py-2.5 bg-[#4a8563] text-paper">Lägg in i garderoben ✓</button>}
-        <button onClick={() => saveRadar({ ...r, status: 'dropped' })} className="label px-4 py-2.5 border border-ink hover:bg-ink hover:text-paper">Släpp den</button>
+          ? <button onClick={() => setConfirm(true)} className="label px-4 py-2.5 bg-ink text-paper hover:bg-stamp rounded-full">Jag köpte den</button>
+          : <button onClick={bought} className="label px-4 py-2.5 bg-[var(--v-kop)] text-paper rounded-full">Lägg in i garderoben ✓</button>}
+        <button onClick={() => saveRadar({ ...r, status: 'dropped' })} className="label px-4 py-2.5 border border-ink hover:bg-ink hover:text-paper rounded-full">Släpp den</button>
         <button onClick={onEdit} className="label px-3 py-2.5 text-muted hover:text-stamp">Redigera</button>
         {r.url && /^https?:\/\//.test(r.url) && <a href={r.url} target="_blank" rel="noreferrer noopener" className="label px-3 py-2.5 text-muted hover:text-stamp ml-auto">{r.source === 'vinted' ? 'Öppna på Vinted' : 'Butiken'} ↗</a>}
       </div>

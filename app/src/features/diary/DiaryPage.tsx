@@ -45,7 +45,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <PageHeader dept="03" title="Dag" accent="boken" stamp={run >= 2 ? `${run} dagar i rad` : undefined}
+      <PageHeader title="Dagboken" stamp={run >= 2 ? `${run} dagar i rad` : undefined}
         right={<span>{days.filter(d => d.itemIds.length).length} dagar loggade</span>}
         intro="Logga vad du har på dig. Varje dag lär stylisten vad du faktiskt tycker om." />
 
@@ -74,7 +74,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
               </ul>
               {todayRec.entry?.note && <p className="mt-4 font-display italic text-lg text-ink-soft border-l-2 border-stamp pl-3 max-w-md">”{todayRec.entry.note}”</p>}
               {!todayRec.entry?.rating && <p className="mt-4 text-ink-soft max-w-md">Lägg till hur det kändes – det är det som gör stylisten bättre.</p>}
-              <button onClick={() => setEditing({ date: today })} className="mt-6 label px-5 py-3 border-[1.5px] border-ink hover:bg-ink hover:text-paper">
+              <button onClick={() => setEditing({ date: today })} className="mt-6 label px-5 py-3 border-[1.5px] border-ink hover:bg-ink hover:text-paper rounded-full">
                 {todayRec.entry?.rating ? 'Redigera dagen' : 'Betygsätt och lägg till foto'}
               </button>
             </div>
@@ -95,7 +95,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
               {live.length === 0
                 ? <p className="mt-4 text-ink-soft max-w-md">Lägg först in dina plagg i <a href="#/" className="underline">garderoben</a> – sedan kan du logga dem här.</p>
                 : <>
-                    <button onClick={() => setEditing({ date: today })} className="mt-6 label px-6 py-3.5 bg-ink text-paper hover:bg-stamp">Logga dagens outfit</button>
+                    <button onClick={() => setEditing({ date: today })} className="mt-6 label px-6 py-3.5 bg-ink text-paper hover:bg-stamp rounded-full">Logga dagens outfit</button>
                     <div className="mt-8 space-y-3 max-w-xl">
                       {yesterday && yesterday.itemIds.length > 0 && (
                         <QuickFill title="Samma som igår" sub={`${yesterday.itemIds.length} plagg`} items={itemsOf(yesterday)} onClick={() => setEditing({ date: today, initialItemIds: yesterday.itemIds })} />
@@ -115,7 +115,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
           <p className="text-ink-soft border-t border-kraft-dark pt-6">Tidigare dagar hamnar här, som ett fotoalbum.</p>
         ) : [...months.entries()].map(([month, ds]) => (
           <div key={month} className="mt-10 first:mt-0">
-            <h2 className="flex items-baseline gap-3 border-t-2 border-ink pt-2">
+            <h2 className="flex items-baseline gap-3 border-t border-kraft-dark pt-2">
               <span className="font-display text-3xl md:text-4xl capitalize">{monthName(`${month}-01`)}</span>
               <span className="label text-muted">{month.slice(0, 4)} · {ds.length} {ds.length === 1 ? 'dag' : 'dagar'}</span>
             </h2>
@@ -129,7 +129,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
                       <DayPicture photoId={d.entry?.photoId ?? null} items={itemsOf(d)} />
                       <span className="flex items-baseline justify-between gap-1 py-2 px-0.5">
                         <span className="font-display italic text-[15px] leading-none">{relativeDay(d.date, today)} {Number(d.date.slice(8))}/{Number(d.date.slice(5, 7))}</span>
-                        {r && <span className="stamp text-[8px] px-1 py-0" style={{ color: RATING_STYLE[r].color, rotate: `${RATING_STYLE[r].rot}deg` }}>{RATING_STYLE[r].label}</span>}
+                        {r && <span className="stamp text-[11.5px] px-1 py-0" style={{ color: RATING_STYLE[r].color, rotate: `${RATING_STYLE[r].rot}deg` }}>{RATING_STYLE[r].label}</span>}
                       </span>
                     </button>
                     {d.entry?.note && <p className="mt-2 text-[13px] leading-snug text-ink-soft line-clamp-2 font-display italic">{d.entry.note}</p>}
@@ -156,7 +156,7 @@ export function DiaryPage({ openNew, date }: { openNew: boolean; date: string | 
 
 function QuickFill({ title, sub, items, onClick }: { title: string; sub: string; items: Item[]; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-4 p-2 pr-4 bg-[#fbfbf8] border border-ink/10 hover:border-ink transition-colors text-left">
+    <button onClick={onClick} className="w-full flex items-center gap-4 p-2 pr-4 bg-card rounded-2xl border border-kraft-dark/40 hover:border-ink transition-colors text-left">
       <span className="w-16 shrink-0 bg-paper-2"><OutfitCollage items={items} showNumbers={false} /></span>
       <span className="min-w-0">
         <span className="block font-display text-xl leading-tight">{title}</span>

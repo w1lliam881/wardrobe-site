@@ -1,49 +1,90 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-paper: #f5f3ea;
-  --color-paper-2: #f0efe6;
-  --color-kraft: #e3dfd2;
-  --color-kraft-dark: #c9c5b8;
-  --color-ink: #222222;
-  --color-ink-soft: #46443f;
-  --color-muted: #6c6c6c;
-  --color-stamp: #d9621a;
-  --font-display: 'Fraunces Variable', Georgia, serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Light: sun-faded chambray. Dark (default): raw indigo at night. Same names, both themes. */
+  --color-paper: #e4e8ea;
+  --color-paper-2: #dce1e4;
+  --color-card: #f4f5f3;
+  --color-kraft: #d2d8dc;
+  --color-kraft-dark: #a9b3ba;
+  --color-ink: #17202d;
+  --color-ink-soft: #384353;
+  --color-muted: #5c6876;
+  --color-stamp: #a8402c;
+  --color-brass: #8a6524;
+  --font-display: 'Bitter Variable', Georgia, serif;
+  --font-mono: 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+}
+
+:root {
+  color-scheme: light;
+  --twill: rgb(23 32 45 / .035);
+  --scrim: rgb(14 20 30 / .45);
+  --lift: 0 1px 0 rgb(23 32 45 / .05), 0 12px 28px -18px rgb(23 32 45 / .45);
+  --rate-love: #8a7320; --rate-ok: #2f6aa8; --rate-meh: #b5452e;
+  --v-kop: #3a7a52; --v-vanta: #94680f; --v-skippa: #b0432c;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #172030;
+  --color-paper-2: #1b2638;
+  --color-card: #212c40;
+  --color-kraft: #28354b;
+  --color-kraft-dark: #3b4962;
+  --color-ink: #ede4d0;
+  --color-ink-soft: #cbc2ae;
+  --color-muted: #98a1af;
+  --color-stamp: #d6aa5c;
+  --color-brass: #d6aa5c;
+  --twill: rgb(255 255 255 / .022);
+  --scrim: rgb(5 9 16 / .62);
+  --lift: 0 1px 0 rgb(255 255 255 / .04) inset, 0 14px 30px -18px rgb(0 0 0 / .7);
+  --rate-love: #c99232; --rate-ok: #4f93e8; --rate-meh: #d2604a;
+  --v-kop: #74b88a; --v-vanta: #d9ad55; --v-skippa: #e07a62;
 }
 
 html { background: var(--color-paper); color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
 body {
   font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 0;
   min-height: 100dvh;
   background-color: var(--color-paper);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Denim twill: a faint diagonal weave */
+  background-image: repeating-linear-gradient(135deg, var(--twill) 0 1px, transparent 1px 5px);
 }
+html.theme-swap * { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
 
-.font-display { font-variation-settings: 'SOFT' 60, 'WONK' 1; }
-.label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.font-display { font-feature-settings: 'lnum'; }
+h1.font-display, h2.font-display { font-weight: 750; letter-spacing: -.02em; }
+.label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; letter-spacing: .005em; line-height: 1.3; }
+:focus-visible { outline: 2px solid var(--color-brass); outline-offset: 2px; border-radius: 6px; }
 
+/* A chain-stitched patch: the house badge */
 .stamp {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .12em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: .01em;
   color: var(--color-stamp);
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-  padding: 2px 6px;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  padding: 3px 11px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 13%, transparent);
+  rotate: none;
 }
 
 .dotted-leader { flex: 1; border-bottom: 1px dotted var(--color-kraft-dark); transform: translateY(-4px); margin: 0 8px; }
 
 .tag-card {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tag, #e3dfd2) 55%, #fbfbf8) 0%, var(--tag, #e3dfd2) 100%);
-  clip-path: polygon(14% 0, 86% 0, 100% 7%, 100% 100%, 0 100%, 0 7%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tag, #d2d8dc) 60%, #fbfbf8) 0%, var(--tag, #d2d8dc) 100%);
+  border-radius: 22px 22px 16px 16px;
   transition: transform .35s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s;
 }
 .tag-wrap { transform: rotate(var(--tilt, 0deg)); transition: transform .35s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 0; filter: drop-shadow(0 2px 1px rgb(40 40 30 / .12)) drop-shadow(0 8px 14px rgb(40 40 30 / .08)); }
@@ -56,28 +97,53 @@ body {
 @keyframes sheet-in { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .stamp-hit { animation: stamp-hit .45s cubic-bezier(.3,1.6,.5,1) both; }
-@keyframes stamp-hit { 0% { transform: scale(1.8) rotate(-12deg); opacity: 0 } 60% { opacity: 1 } 100% { transform: scale(1) rotate(-6deg); opacity: 1 } }
+@keyframes stamp-hit { 0% { transform: scale(1.5); opacity: 0 } 60% { opacity: 1 } 100% { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .stamp-hit, .sheet-enter { animation: none; } }
 
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
 input, select, textarea { font: inherit; }
 
 /* Diary: a strip of 35 mm film for the week */
-.film { position: relative; background: #2b2926; padding: 26px 12px 30px; }
+.film { position: relative; background: #0f1620; border-radius: 18px; padding: 26px 12px 30px; }
 .film::before, .film::after {
   content: ''; position: absolute; left: 0; right: 0; height: 9px;
-  background-image: linear-gradient(90deg, transparent 0 7px, #f5f3ea 7px 17px, transparent 17px 24px);
+  background-image: linear-gradient(90deg, transparent 0 7px, #e9e1cd 7px 17px, transparent 17px 24px);
   background-size: 24px 9px; opacity: .85;
   border-radius: 2px;
 }
 .film::before { top: 8px; } .film::after { bottom: 8px; }
 .edge-print { font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #e98b3a; }
-.polaroid { background: #fbfbf8; padding: 8px 8px 0; box-shadow: 0 1px 1px rgb(40 40 30 / .08), 0 14px 22px -14px rgb(40 40 30 / .45); }
-.dashed-frame { background-image: repeating-linear-gradient(-45deg, transparent 0 9px, rgb(34 34 34 / .045) 9px 10px); }
+.polaroid { border-radius: 10px; background: #fbfbf8; padding: 8px 8px 0; box-shadow: 0 1px 1px rgb(40 40 30 / .08), 0 14px 22px -14px rgb(40 40 30 / .45); }
+.dashed-frame { background-image: repeating-linear-gradient(-45deg, transparent 0 9px, color-mix(in srgb, var(--color-ink) 6%, transparent) 9px 10px); }
 
 /* Radar: a perforated auction ticket */
 .ticket {
-  background: #fbfbf8;
+  background: var(--color-card);
+  border-radius: 0 20px 20px 0;
   -webkit-mask: radial-gradient(circle at 0 12px, transparent 5px, #000 5.5px) 0 0 / 100% 24px repeat-y;
   mask: radial-gradient(circle at 0 12px, transparent 5px, #000 5.5px) 0 0 / 100% 24px repeat-y;
 }
-.verdict { font-family: var(--font-display); font-weight: 700; font-style: italic; letter-spacing: -.01em; line-height: .9; border: 3px solid currentColor; border-radius: 6px; padding: .12em .35em .18em; mix-blend-mode: multiply; }
+.verdict { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: .9; border: 2.5px solid currentColor; border-radius: 999px; padding: .14em .55em .2em; background: color-mix(in srgb, currentColor 12%, transparent); rotate: none !important; }
+
+/* Chain stitch, like the yoke of a western shirt */
+.chainstitch {
+  height: 7px;
+  background:
+    radial-gradient(ellipse 4.6px 2.6px at 4.5px 3.5px, transparent 50%, var(--color-brass) 58% 90%, transparent 96%) 0 0 / 8.5px 7px repeat-x;
+  opacity: .85;
+}
+
+/* A colour given as a light/dark pair: style={{ '--tone-l': …, '--tone-d': … }} */
+.tone { color: var(--tone-l); }
+:root[data-theme='dark'] .tone { color: var(--tone-d); }
+:root { --vinted: #00707a; }
+:root[data-theme='dark'] { --vinted: #5cc3c9; }
+.edge-print { text-transform: none; letter-spacing: .02em; font-weight: 600; font-size: 10.5px; color: #e0b46a; }
+
+/* Paper things (hang tags, prints, tape) stay light in both themes */
+.tag-card, .polaroid, .on-light {
+  --color-ink: #1d2330; --color-ink-soft: #3d4655; --color-muted: #646d79;
+  --color-paper: #f7f5ef; --color-paper-2: #efece4; --color-card: #fbfaf6;
+  --color-kraft: #e6e2d8; --color-kraft-dark: #bdb8ac;
+  color: var(--color-ink);
+}

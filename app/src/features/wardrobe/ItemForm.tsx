@@ -46,7 +46,7 @@ export function ItemForm({ item, onDone }: { item?: Item; onDone: (id: string) =
     <form onSubmit={submit} className="p-5 md:p-7 space-y-6">
       <div className="flex gap-4 items-stretch">
         <button type="button" onClick={() => fileRef.current?.click()}
-          className="relative w-32 shrink-0 aspect-[4/5] border-2 border-dashed border-kraft-dark bg-paper-2 flex items-center justify-center hover:border-ink">
+          className="relative w-32 shrink-0 aspect-[4/5] border-2 border-dashed border-kraft-dark bg-paper-2 rounded-2xl flex items-center justify-center hover:border-ink">
           {preview ? <img src={preview} alt="" className="h-full w-full object-contain p-1" />
             : <Silhouette category={d.category} color={d.colors[0]} className="h-3/4 w-3/4 opacity-40" />}
           <span className="absolute bottom-1.5 inset-x-0 text-center label text-[9px] text-ink">{busy ? 'Sparar…' : preview ? 'Byt foto' : '+ Foto'}</span>
@@ -104,7 +104,7 @@ export function ItemForm({ item, onDone }: { item?: Item; onDone: (id: string) =
       <L label="Anteckningar"><textarea rows={3} className={`${field} resize-none`} value={d.notes} onChange={e => set('notes', e.target.value)} /></L>
 
       {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-      <button disabled={busy} className="w-full py-3.5 bg-ink text-paper label text-[12px] hover:bg-stamp disabled:opacity-50">
+      <button disabled={busy} className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105 disabled:opacity-50">
         {item ? 'Spara ändringar' : 'Arkivera plagget'}
       </button>
     </form>

@@ -1,3 +1,4 @@
+import { PageHeader } from '../../ui/PageHeader'
 import { useMemo, useState } from 'react'
 import { useEntries, useItems, useOutfits, useWearLogs } from '../../db/repo'
 import { dayRecords } from '../../lib/diary'
@@ -45,28 +46,14 @@ export function StylistPage({ focusItemId }: { focusItemId: string | null }) {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <header className="pt-[max(env(safe-area-inset-top),1.25rem)] md:pt-10 pb-6">
-        <div className="flex justify-between label text-muted">
-          <span>Arkivet · Avd. 04</span>
-          <span className="hidden sm:inline">Stilmotor · räknar bara på dina plagg</span>
-          <span>{season} {today.slice(0, 4)}</span>
-        </div>
-        <div className="mt-5 md:mt-8 flex flex-wrap items-end gap-x-4 gap-y-2 md:gap-8">
-          <h1 className="font-display text-[clamp(3.2rem,12vw,8.5rem)] leading-[.82] tracking-[-0.035em]">
-            Sty<span className="italic font-light text-stamp">listen</span>
-          </h1>
-          <span className="stamp text-[11px] md:text-sm rotate-[6deg] mb-2 md:mb-5 px-2 py-1 whitespace-nowrap">Offline</span>
-        </div>
-        <p className="mt-5 border-t-2 border-ink pt-3 max-w-2xl font-display italic text-lg text-ink-soft leading-snug">
-          En stilmotor som bara känner till det du äger och det du loggat i dagboken. Allt räknas ut här i telefonen – inget skickas någonstans.
-        </p>
-      </header>
+      <PageHeader title="Stylisten" stamp={`${season} ${today.slice(0, 4)}`}
+        intro="Förslag byggda på det du äger och det du loggat i dagboken. Allt räknas ut här i telefonen – inget skickas någonstans." />
 
       {live.length === 0 ? (
         <div className="py-16 text-center">
           <p className="font-display text-3xl italic">Inget att styla än.</p>
           <p className="mt-2 text-ink-soft">Lägg in några plagg i garderoben, så sätter motorn igång.</p>
-          <a href="#/" className="inline-block mt-6 label px-5 py-3 bg-ink text-paper">Till garderoben</a>
+          <a href="#/" className="inline-block mt-6 label px-5 py-3 bg-ink text-paper rounded-full">Till garderoben</a>
         </div>
       ) : (<>
         <section>

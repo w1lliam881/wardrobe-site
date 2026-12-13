@@ -44,14 +44,14 @@ export function PinForm({ pin, onDone }: { pin?: BoardPin; onDone: () => void })
         <div className="grid grid-cols-3 border-[1.5px] border-ink rounded-[3px] overflow-hidden" role="tablist">
           {KINDS.map(k => (
             <button key={k.key} type="button" role="tab" aria-selected={d.kind === k.key} onClick={() => setD({ ...d, kind: k.key })}
-              className={`py-2.5 font-display text-lg ${d.kind === k.key ? 'bg-ink text-paper' : 'hover:bg-kraft/60'}`}>{k.label}</button>
+              className={`py-2.5 rounded-full font-display text-lg ${d.kind === k.key ? 'bg-ink text-paper' : 'hover:bg-kraft/60'}`}>{k.label}</button>
           ))}
         </div>
       )}
 
       {d.kind === 'image' && (
         <div>
-          <button type="button" onClick={() => fileRef.current?.click()} className="relative w-full min-h-48 border-2 border-dashed border-kraft-dark bg-paper-2 grid place-items-center hover:border-ink">
+          <button type="button" onClick={() => fileRef.current?.click()} className="relative w-full min-h-48 border-2 border-dashed border-kraft-dark bg-paper-2 rounded-2xl grid place-items-center hover:border-ink">
             {preview ? <img src={preview} alt="" className="max-h-[40dvh] w-auto object-contain" /> : <span className="font-display italic text-xl text-muted py-14">{busy ? 'Läser bilden…' : 'Välj en bild – skärmdump, foto, tidningsuppslag'}</span>}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
@@ -83,12 +83,12 @@ export function PinForm({ pin, onDone }: { pin?: BoardPin; onDone: () => void })
       </label>
 
       {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-      <button disabled={busy} className="w-full py-3.5 bg-ink text-paper label text-[12px] hover:bg-stamp disabled:opacity-50">{pin ? 'Spara ändringar' : 'Sätt upp på tavlan'}</button>
+      <button disabled={busy} className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105 disabled:opacity-50">{pin ? 'Spara ändringar' : 'Sätt upp på tavlan'}</button>
       {pin && (
         <div className="text-center">
           {!confirm
             ? <button type="button" onClick={() => setConfirm(true)} className="label px-4 py-2 text-muted hover:text-stamp">Ta ner</button>
-            : <button type="button" onClick={async () => { await deletePin(pin.id); onDone() }} className="label px-4 py-2 bg-stamp text-paper">Bekräfta – ta ner</button>}
+            : <button type="button" onClick={async () => { await deletePin(pin.id); onDone() }} className="label px-4 py-2 bg-stamp text-paper rounded-full">Bekräfta – ta ner</button>}
         </div>
       )}
     </form>

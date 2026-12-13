@@ -9,22 +9,22 @@ const LOOK: Record<InsightKind, { label: string; tab: string; ink: string }> = {
   duplicate: { label: 'Dubblett', tab: '#ecebd6', ink: '#77744c' },
   palette: { label: 'Färg', tab: '#d3e2d9', ink: '#004a2b' },
   cpw: { label: 'Ekonomi', tab: '#e2d4c6', ink: '#77492b' },
-  favorite: { label: 'Favorit', tab: '#cae2d1', ink: '#4a8563' },
+  favorite: { label: 'Favorit', tab: '#cae2d1', ink: '#3a7a52' },
 }
 
 export function InsightCard({ insight, items }: { insight: Insight; items: Item[] }) {
   const look = LOOK[insight.kind]
   const related = insight.itemIds.map(id => items.find(i => i.id === id)).filter((i): i is Item => !!i)
   return (
-    <article className="relative pt-4">
-      <span className="absolute top-0 left-4 label text-[9px] px-2.5 pt-1 pb-2 rounded-t-md" style={{ background: look.tab, color: look.ink }}>{look.label}</span>
-      <div className="relative bg-[#fbfbf8] border border-ink/10 border-t-[3px] p-4 h-full" style={{ borderTopColor: look.tab }}>
+    <article className="relative">
+      <div className="relative bg-card rounded-3xl p-5 h-full shadow-[var(--lift)]">
+        <span className="tone stamp text-[12px] inline-block mb-3" style={{ '--tone-l': look.ink, '--tone-d': look.tab } as React.CSSProperties}>{look.label}</span>
         <h3 className="font-display text-xl leading-tight">{insight.title}</h3>
         <p className="mt-1.5 text-[14px] text-ink-soft leading-snug">{insight.body}</p>
         {related.length > 0 && (
           <div className="mt-3 flex gap-1.5 flex-wrap">
             {related.slice(0, 6).map(i => (
-              <span key={i.id} title={`${i.brand} ${i.model}`} className="h-11 w-11 p-1 bg-paper-2 border border-ink/10"><ItemImage item={i} size="thumb" className="h-full w-full" /></span>
+              <span key={i.id} title={`${i.brand} ${i.model}`} className="h-11 w-11 p-1 bg-paper-2 rounded-xl"><ItemImage item={i} size="thumb" className="h-full w-full" /></span>
             ))}
             {related.length > 6 && <span className="h-11 w-11 grid place-items-center label text-[9px] text-muted border border-dashed border-ink/20">+{related.length - 6}</span>}
           </div>

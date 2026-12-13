@@ -14,7 +14,7 @@ function toggle<T>(list: T[], v: T): T[] {
 export function Chip({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: React.ReactNode; color?: { tag: string; deep: string } }) {
   return (
     <button onClick={onClick} aria-pressed={active}
-      style={color ? (active ? { background: color.tag, borderColor: color.deep, color: '#1f1b16', boxShadow: `inset 0 -2px 0 ${color.deep}` } : { borderColor: color.tag }) : undefined}
+      style={color ? (active ? { background: color.tag, borderColor: color.deep, color: '#1f1b16', boxShadow: `inset 0 -2px 0 ${color.deep}` } : undefined) : undefined}
       className={`shrink-0 label px-3 py-1.5 rounded-full border-[1.5px] transition-colors ${active ? (color ? '' : 'bg-ink text-paper border-ink') : 'border-kraft-dark text-ink-soft hover:border-ink'}`}>
       {color && <span className="inline-block h-2 w-2 rounded-full mr-1.5 -mt-px align-middle" style={{ background: color.deep }} />}
       {children}
@@ -27,16 +27,16 @@ export function Toolbar({ filters, setFilters, sort, setSort, onMore, activeExtr
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex gap-3 items-end">
-        <label className="flex-1 min-w-0 flex items-center gap-2 border-b-2 border-ink pb-1.5">
+      <div className="flex gap-2.5 items-center">
+        <label className="flex-1 min-w-0 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 shadow-[var(--lift)] focus-within:ring-2 focus-within:ring-brass">
           <span className="label text-muted">Sök</span>
           <input value={filters.query} onChange={e => setFilters({ ...filters, query: e.target.value })}
             placeholder="märke, modell, tagg…" className="flex-1 bg-transparent outline-none text-[16px] placeholder:text-muted/70 min-w-0" />
           {filters.query && <button onClick={() => setFilters({ ...filters, query: '' })} className="label text-muted" aria-label="Rensa sökning">✕</button>}
         </label>
-        <label className="label text-muted flex flex-col gap-1">
-          Sortera
-          <select value={sort} onChange={e => setSort(e.target.value as SortKey)} className="bg-transparent text-ink border-b border-kraft-dark pb-1 outline-none text-[13px] normal-case tracking-normal font-sans">
+        <label className="shrink-0">
+          <span className="sr-only">Sortera</span>
+          <select value={sort} onChange={e => setSort(e.target.value as SortKey)} className="rounded-full bg-card text-ink px-4 py-3 shadow-[var(--lift)] outline-none text-[14px] font-semibold">
             {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </label>
@@ -44,8 +44,8 @@ export function Toolbar({ filters, setFilters, sort, setSort, onMore, activeExtr
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
         <Chip active={filters.categories.length === 0} onClick={() => setFilters({ ...filters, categories: [] })}>Alla</Chip>
         {CATEGORIES.map(c => <Chip key={c} color={CATEGORY_COLORS[c]} active={filters.categories.includes(c)} onClick={() => setFilters({ ...filters, categories: toggle(filters.categories, c) })}>{c}</Chip>)}
-        <button onClick={onMore} className="shrink-0 label px-3 py-1.5 rounded-full border border-dashed border-ink text-ink hover:bg-ink hover:text-paper">
-          Fler filter{activeExtra > 0 && <span className="ml-1.5 inline-grid place-items-center h-4 w-4 rounded-full bg-stamp text-paper text-[9px] tracking-normal">{activeExtra}</span>}
+        <button onClick={onMore} className="shrink-0 label px-3 py-1.5 rounded-full border-[1.5px] border-dashed border-kraft-dark text-ink hover:border-ink">
+          Fler filter{activeExtra > 0 && <span className="ml-1.5 inline-grid place-items-center h-4 w-4 rounded-full bg-stamp text-paper text-[11.5px] tracking-normal">{activeExtra}</span>}
         </button>
       </div>
     </div>

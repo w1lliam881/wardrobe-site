@@ -25,7 +25,7 @@ export function BoardPage() {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <PageHeader dept="06" title="Bo" accent="ard" right={<span>{pins.length} uppsatta</span>}
+      <PageHeader title="Board" right={<span>{pins.length} uppsatta</span>}
         intro="Bilder, färger och tankar om hur du vill klä dig. Färgerna i varje bild jämförs med det du redan har." />
 
       {tags.length > 0 && (
@@ -35,13 +35,13 @@ export function BoardPage() {
         </div>
       )}
 
-      <div className="overflow-hidden -mx-5 md:mx-0 px-4 md:px-7 py-8 md:py-10 bg-kraft/70 md:rounded-sm shadow-[inset_0_1px_8px_rgb(40_40_30/.12)]"
+      <div className="overflow-hidden -mx-5 md:mx-0 px-4 md:px-7 py-8 md:py-10 bg-kraft/70 md:rounded-sm shadow-[var(--lift)]"
         style={{ backgroundImage: 'radial-gradient(rgb(120 110 90 / .10) 1px, transparent 1.2px)', backgroundSize: '7px 7px' }}>
         {shown.length === 0 ? (
           <div className="py-16 text-center">
             <p className="font-display text-3xl italic">{pins.length ? 'Inget med den taggen.' : 'Tavlan är tom.'}</p>
             <p className="mt-2 text-ink-soft">Sätt upp en bild som inspirerar dig, en lapp eller ett färgkort.</p>
-            <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-6 py-3.5 bg-ink text-paper hover:bg-stamp">Sätt upp något</button>
+            <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-6 py-3.5 bg-ink text-paper hover:bg-stamp rounded-full">Sätt upp något</button>
           </div>
         ) : (
           <ul className="columns-2 md:columns-3 xl:columns-4 gap-4 md:gap-6">
@@ -59,7 +59,7 @@ export function BoardPage() {
       </div>
 
       <button onClick={() => setPanel({ kind: 'new' })} aria-label="Sätt upp något nytt"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_5px_0_#9a440c,0_12px_24px_rgb(0_0_0/.15)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
+        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
         <span className="font-display text-3xl leading-none -mt-1">+</span>
       </button>
 
@@ -82,14 +82,14 @@ function Swatches({ palette, big }: { palette: string[]; big?: boolean }) {
 function PinFace({ pin, matches }: { pin: BoardPin; matches: number }) {
   const url = useImageUrl(pin.imageId, 'thumb')
   if (pin.kind === 'note') return (
-    <span className="block bg-[#fdfbf2] px-5 pt-6 pb-5 shadow-[0_10px_18px_-12px_rgb(40_40_30/.45)]"
+    <span className="on-light block rounded-md bg-[#fdfbf2] px-5 pt-6 pb-5 shadow-[var(--lift)]"
       style={{ backgroundImage: 'repeating-linear-gradient(transparent 0 27px, rgb(74 102 133 / .22) 27px 28px)', backgroundPositionY: '18px' }}>
       <span className="block font-display italic text-[22px] leading-[28px] text-ink">{pin.text}</span>
       {pin.tags.length > 0 && <span className="block mt-3 label text-[9px] text-muted">{pin.tags.map(t => `#${t}`).join(' ')}</span>}
     </span>
   )
   if (pin.kind === 'palette') return (
-    <span className="block bg-[#fbfbf8] p-2.5 pb-3 shadow-[0_10px_18px_-12px_rgb(40_40_30/.45)]">
+    <span className="block bg-card rounded-2xl p-2.5 pb-3 shadow-[var(--lift)]">
       <span className="flex flex-col">{pin.palette.map(c => (
         <span key={c} className="h-11 flex items-end justify-between px-2 pb-1" style={{ background: hexOf(c) }}>
           <span className="label text-[8px]" style={{ color: ['Vit', 'Beige', 'Gul'].includes(c) ? '#222' : '#f5f3ea' }}>{c}</span>
@@ -100,7 +100,7 @@ function PinFace({ pin, matches }: { pin: BoardPin; matches: number }) {
     </span>
   )
   return (
-    <span className="block bg-[#fbfbf8] p-2 pb-2.5 shadow-[0_10px_18px_-12px_rgb(40_40_30/.45)]">
+    <span className="block bg-card rounded-2xl p-2 pb-2.5 shadow-[var(--lift)]">
       {url ? <img src={url} alt={pin.text || 'Inspiration'} className="block w-full h-auto" /> : <span className="block aspect-[4/5] bg-paper-2" />}
       <span className="mt-2 flex items-center justify-between gap-2">
         <Swatches palette={pin.palette} />

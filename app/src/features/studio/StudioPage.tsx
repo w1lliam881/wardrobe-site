@@ -1,3 +1,4 @@
+import { PageHeader } from '../../ui/PageHeader'
 import { useState } from 'react'
 import { useItems, useOutfits } from '../../db/repo'
 import { filterOutfits } from '../../lib/outfits'
@@ -25,22 +26,8 @@ export function StudioPage() {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <header className="pt-[max(env(safe-area-inset-top),1.25rem)] md:pt-10 pb-6">
-        <div className="flex justify-between label text-muted">
-          <span>Arkivet · Avd. 02</span>
-          <span className="hidden sm:inline">Looker sammansatta av egna plagg</span>
-          <span>{all.length} looker</span>
-        </div>
-        <div className="mt-5 md:mt-8 flex flex-wrap items-end gap-x-4 gap-y-2 md:gap-8">
-          <h1 className="font-display text-[clamp(3.4rem,13vw,8.5rem)] leading-[.82] tracking-[-0.035em]">
-            Stu<span className="italic font-light text-stamp">dion</span>
-          </h1>
-          <span className="stamp text-[11px] md:text-sm rotate-[-7deg] mb-2 md:mb-5 px-2 py-1 whitespace-nowrap">Lookbook</span>
-        </div>
-        <p className="mt-5 border-t-2 border-ink pt-3 max-w-xl font-display italic text-lg text-ink-soft leading-snug">
-          Lägg plaggen på golvet, flytta runt, spara det som funkar.
-        </p>
-      </header>
+      <PageHeader title="Studion" stamp={`${all.length} looks`}
+        intro="Lägg plaggen bredvid varandra, flytta runt och spara det som funkar." />
 
       <div className="sticky top-0 z-30 -mx-5 px-5 md:-mx-10 md:px-10 lg:-mx-14 lg:px-14 py-3 bg-paper/92 backdrop-blur-sm border-b border-kraft-dark/60 space-y-2">
         <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 items-center">
@@ -63,8 +50,8 @@ export function StudioPage() {
               : liveItemCount === 0 ? 'Lägg först in några plagg i garderoben.' : 'Sätt ihop din första look av plaggen du har.'}
           </p>
           {all.length === 0 && (liveItemCount === 0
-            ? <a href="#/" className="inline-block mt-6 label px-5 py-3 bg-ink text-paper">Till garderoben</a>
-            : <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-5 py-3 bg-ink text-paper">+ Första looken</button>)}
+            ? <a href="#/" className="inline-block mt-6 label px-5 py-3 bg-ink text-paper rounded-full">Till garderoben</a>
+            : <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-5 py-3 bg-ink text-paper rounded-full">+ Första looken</button>)}
         </div>
       )}
 
@@ -78,7 +65,7 @@ export function StudioPage() {
 
       {liveItemCount > 0 && (
         <button onClick={() => setPanel({ kind: 'new' })} aria-label="Ny look"
-          className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_5px_0_#9a440c,0_12px_24px_rgb(0_0_0/.15)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
+          className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
           <span className="font-display text-3xl leading-none -mt-1">+</span>
         </button>
       )}

@@ -36,13 +36,13 @@ export function FilmStrip({ today, days, items, onOpen }: { today: string; days:
             <li key={date}>
               <button disabled={future} onClick={() => onOpen(date)} aria-label={`${DAY[i]} ${Number(date.slice(8))}${has ? ', loggad' : ''}`}
                 className={`group block w-full text-left ${future ? 'opacity-35' : ''}`}>
-                <div className={`relative overflow-hidden rounded-[3px] ${date === today ? 'ring-2 ring-[#e98b3a] ring-offset-2 ring-offset-[#2b2926]' : ''}`}>
+                <div className={`relative overflow-hidden rounded-lg ${date === today ? 'ring-2 ring-[#e0b46a] ring-offset-2 ring-offset-[#0f1620]' : ''}`}>
                   {has
                     ? <DayPicture photoId={rec!.entry?.photoId ?? null} items={dayItems} className="transition-transform duration-300 group-hover:scale-[1.03]" />
-                    : <div className="aspect-[4/5] bg-[#3a3734] grid place-items-center">
-                        <span className="font-display italic text-[#8a847b] text-lg">{future ? '' : '+'}</span>
+                    : <div className="aspect-[4/5] bg-[#1f2a3a] grid place-items-center">
+                        <span className="font-display italic text-[#7d8899] text-lg">{future ? '' : '+'}</span>
                       </div>}
-                  {rating && <span className="absolute bottom-1 left-1 right-1 text-center edge-print !text-[8px] bg-[#2b2926]/80 py-0.5" style={{ color: RATING_STYLE[rating].color === '#d9621a' ? '#e98b3a' : '#c9c5b8' }}>{RATING_STYLE[rating].label}</span>}
+                  {rating && <span className="absolute bottom-1 left-1 right-1 text-center edge-print !text-[8px] bg-[#0f1620]/85 py-0.5 rounded" style={{ color: rating === 'love' ? '#e0b46a' : '#c9c5b8' }}>{RATING_STYLE[rating].label}</span>}
                 </div>
                 <div className="edge-print mt-1.5 flex justify-between"><span>{DAY[i]}</span><span>{Number(date.slice(8))}</span></div>
               </button>

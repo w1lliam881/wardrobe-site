@@ -18,24 +18,24 @@ export function OutfitDetail({ outfit, items, onEdit, onDeleted }: { outfit: Out
   return (
     <div className="md:grid md:grid-cols-[1.1fr_1fr]">
       <div className="relative p-5 md:p-8 bg-paper-2/70 md:border-r border-kraft-dark/50">
-        <OutfitCollage items={live} className="bg-[#fbfbf8] border border-ink/10 max-w-[300px] md:max-w-none mx-auto" />
+        <OutfitCollage items={live} className="bg-card rounded-2xl border border-kraft-dark/40 max-w-[300px] md:max-w-none mx-auto" />
         {wornToday && <span className="stamp stamp-hit absolute bottom-8 right-8 text-sm px-3 py-1.5 bg-paper/40">Buren idag</span>}
       </div>
       <div className="p-6 md:p-8">
         <div className="flex gap-2 items-center">
-          {outfit.occasion && <span className="stamp text-[10px]">{outfit.occasion}</span>}
+          {outfit.occasion && <span className="stamp text-[11.5px]">{outfit.occasion}</span>}
           <span className="label text-muted">{outfit.seasons.length ? outfit.seasons.join(' · ') : 'Året runt'}</span>
         </div>
         <h2 className="font-display text-3xl md:text-4xl leading-[1.05] mt-2">{outfit.name || 'Namnlös look'}</h2>
 
-        <div className="mt-5 grid grid-cols-3 border-y-2 border-ink divide-x divide-kraft-dark text-center">
+        <div className="mt-5 grid grid-cols-3 border-y border-kraft-dark divide-x divide-kraft-dark text-center">
           <div className="py-3"><div className="font-display text-2xl">{live.length}</div><div className="label text-[9px] text-muted">plagg</div></div>
           <div className="py-3"><div className="font-display text-2xl">{timesWorn}</div><div className="label text-[9px] text-muted">gånger buren</div></div>
           <div className="py-3"><div className="font-display text-2xl">{formatSEK(outfitValue(outfit, items))}</div><div className="label text-[9px] text-muted">värde</div></div>
         </div>
 
         <button onClick={() => (wornToday ? undoOutfitWear(outfit) : logOutfitWear(outfit, live.map(i => i.id)))}
-          className={`mt-4 w-full py-3.5 label text-[12px] border-2 transition-all active:scale-[.98] ${wornToday ? 'border-stamp text-stamp' : 'border-ink bg-ink text-paper hover:bg-stamp hover:border-stamp'}`}>
+          className={`mt-4 w-full py-4 rounded-full text-[15px] font-semibold border-2 transition-all active:scale-[.98] ${wornToday ? 'border-stamp text-stamp' : 'border-ink bg-ink text-paper hover:bg-stamp hover:border-stamp'}`}>
           {wornToday ? 'Ångra – inte buren idag' : 'Bar den här idag  ✓'}
         </button>
         <p className="mt-1.5 label text-[9px] text-muted text-center">Loggar alla plagg i looken</p>
@@ -59,7 +59,7 @@ export function OutfitDetail({ outfit, items, onEdit, onDeleted }: { outfit: Out
           <button onClick={onEdit} className="flex-1 label py-3 border border-ink hover:bg-ink hover:text-paper">Redigera</button>
           {!confirm
             ? <button onClick={() => setConfirm(true)} className="label px-4 py-3 text-muted hover:text-stamp">Ta bort</button>
-            : <button onClick={async () => { await deleteOutfit(outfit.id); onDeleted() }} className="label px-4 py-3 bg-stamp text-paper">Bekräfta borttagning</button>}
+            : <button onClick={async () => { await deleteOutfit(outfit.id); onDeleted() }} className="label px-4 py-3 bg-stamp text-paper rounded-full">Bekräfta borttagning</button>}
         </div>
       </div>
     </div>

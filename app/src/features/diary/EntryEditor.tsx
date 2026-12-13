@@ -55,12 +55,12 @@ export function EntryEditor({ date: initialDate, today, record, yesterday, items
             <DayPicture photoId={photoId} items={selected} size="full" />
             <figcaption className="py-3 px-1 flex items-baseline justify-between gap-2">
               <span className="font-display italic text-lg leading-none">{relativeDay(date, today)}, {longDate(date)}</span>
-              {rating && <span key={rating} className="stamp stamp-hit text-[10px] shrink-0" style={{ color: RATING_STYLE[rating].color }}>{RATING_STYLE[rating].label}</span>}
+              {rating && <span key={rating} className="stamp stamp-hit text-[11.5px] shrink-0" style={{ color: RATING_STYLE[rating].color }}>{RATING_STYLE[rating].label}</span>}
             </figcaption>
           </figure>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={ev => onPhoto(ev.target.files?.[0])} />
           <div className="mt-4 flex gap-2 justify-center">
-            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="label px-4 py-2.5 border border-ink hover:bg-ink hover:text-paper disabled:opacity-40">
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="label px-4 py-2.5 border border-ink hover:bg-ink hover:text-paper disabled:opacity-40 rounded-full">
               {photoId ? 'Byt foto' : 'Lägg till spegelbild'}
             </button>
             {photoId && <button type="button" onClick={() => setPhotoId(null)} className="label px-3 py-2.5 text-muted hover:text-stamp">Ta bort foto</button>}
@@ -120,12 +120,12 @@ export function EntryEditor({ date: initialDate, today, record, yesterday, items
         </label>
 
         {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-        <button disabled={busy} className="w-full py-3.5 bg-ink text-paper label text-[12px] hover:bg-stamp disabled:opacity-50">Spara dagen</button>
+        <button disabled={busy} className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105 disabled:opacity-50">Spara dagen</button>
         {record?.entry && (
           <div className="text-center">
             {!confirm
               ? <button type="button" onClick={() => setConfirm(true)} className="label px-4 py-2 text-muted hover:text-stamp">Radera dagen</button>
-              : <button type="button" onClick={async () => { await deleteEntry(initialDate); onDone() }} className="label px-4 py-2 bg-stamp text-paper">Bekräfta – radera {longDate(initialDate)}</button>}
+              : <button type="button" onClick={async () => { await deleteEntry(initialDate); onDone() }} className="label px-4 py-2 bg-stamp text-paper rounded-full">Bekräfta – radera {longDate(initialDate)}</button>}
           </div>
         )}
       </div>

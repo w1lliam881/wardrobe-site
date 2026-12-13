@@ -9,8 +9,8 @@ import { PageHeader } from '../../ui/PageHeader'
 import { ItemImage } from '../wardrobe/ItemImage'
 import { RATING_STYLE } from '../diary/rating'
 
-const NO_RATING = '#9c978a'
-const EMPTY = '#e3dfd2'
+const NO_RATING = 'var(--color-muted)'
+const EMPTY = 'var(--color-kraft)'
 
 export function InsightsPage() {
   const all = useItems() ?? []
@@ -33,7 +33,7 @@ export function InsightsPage() {
 
   if (items.length === 0) return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <PageHeader dept="07" title="Insik" accent="ter" intro="Siffror och mönster ur din garderob och dagbok." />
+      <PageHeader title="Insikter" intro="Siffror och mönster ur din garderob och dagbok." />
       <p className="font-display text-3xl italic">Inget att räkna på än.</p>
       <p className="mt-2 text-ink-soft">Lägg in plagg och logga några dagar, så fylls sidan.</p>
     </div>
@@ -41,10 +41,10 @@ export function InsightsPage() {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <PageHeader dept="07" title="Insik" accent="ter" right={<span>{items.length} plagg · {totalWears} användningar</span>}
+      <PageHeader title="Insikter" right={<span>{items.length} plagg · {totalWears} användningar</span>}
         intro="Siffror och mönster ur din garderob och dagbok – vad som faktiskt används, och vad det kostar." />
 
-      <dl className="grid grid-cols-2 md:grid-cols-4 border-y-2 border-ink divide-kraft-dark [&>div]:py-4 [&>div]:px-3 md:[&>div]:px-5 [&>div:nth-child(odd)]:border-r md:[&>div]:border-r md:[&>div:last-child]:border-r-0 [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0 border-kraft-dark">
+      <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-kraft-dark divide-kraft-dark [&>div]:py-4 [&>div]:px-3 md:[&>div]:px-5 [&>div:nth-child(odd)]:border-r md:[&>div]:border-r md:[&>div:last-child]:border-r-0 [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0 border-kraft-dark">
         <Stat label="Inköpsvärde" value={formatSEK(value)} />
         <Stat label="Snitt per användning" value={avgCpw === null ? '–' : formatSEK(avgCpw)} />
         <Stat label="Använt senaste 30 dagarna" value={`${share} %`} note={`av garderoben`} />
@@ -81,7 +81,7 @@ export function InsightsPage() {
           <p className="mt-1 text-[14px] text-ink-soft">Inköpspris delat med antal gånger buren. Lägst först – de som betalat sig.</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-[14px]">
-              <thead><tr className="border-b-2 border-ink text-left">
+              <thead><tr className="border-b border-kraft-dark text-left">
                 <th className="label text-[9px] text-muted font-normal py-2">Plagg</th>
                 <th className="hidden sm:table-cell label text-[9px] text-muted font-normal py-2 text-right">Pris</th>
                 <th className="label text-[9px] text-muted font-normal py-2 text-right pl-3">Buren</th>
@@ -114,7 +114,7 @@ export function InsightsPage() {
                   const a = byId(p.a), b = byId(p.b)
                   if (!a || !b) return null
                   return (
-                    <li key={p.a + p.b} className="flex items-center gap-3 bg-[#fbfbf8] border border-ink/10 p-2.5">
+                    <li key={p.a + p.b} className="flex items-center gap-3 bg-card rounded-2xl border border-kraft-dark/40 p-2.5">
                       <span className="font-display italic text-2xl text-stamp w-6 text-center">{n + 1}</span>
                       <Thumb item={a} /><span className="font-display text-xl text-muted">+</span><Thumb item={b} />
                       <span className="min-w-0 flex-1">
@@ -203,7 +203,7 @@ function CategoryBars({ rows }: { rows: { category: string; wears: number; items
           <li key={r.category} onMouseEnter={() => setHover(r.category)} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 text-[14px]">
             <span className="truncate">{r.category}</span>
             <span className="h-4 bg-kraft/50 rounded-r-[4px]">
-              <span className="block h-full rounded-r-[4px] transition-colors" style={{ width: `${(r.wears / max) * 100}%`, minWidth: r.wears ? 4 : 0, background: hover && hover !== r.category ? '#9c978a' : '#46443f' }} />
+              <span className="block h-full rounded-r-[4px] transition-colors" style={{ width: `${(r.wears / max) * 100}%`, minWidth: r.wears ? 4 : 0, background: hover && hover !== r.category ? '#9c978a' : 'var(--color-ink-soft)' }} />
             </span>
             <span className="tabular-nums w-24 text-right text-ink-soft">{hover === r.category ? `${r.items} plagg · ${r.wears}` : r.wears}</span>
           </li>

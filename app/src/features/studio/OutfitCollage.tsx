@@ -35,7 +35,7 @@ export function OutfitCollage({ items, className = '', showNumbers = true }: { i
         }
         return (
           <figure key={item.id} className="absolute fade-enter" style={style}>
-            <ItemImage item={item} size="thumb" className="w-full h-auto drop-shadow-[0_6px_8px_rgb(40_40_30/.22)]" />
+            <ItemImage item={item} size="thumb" className="w-full h-auto drop-shadow-[var(--lift)]" />
             <span className="absolute -top-1 left-1/2 -translate-x-1/2 h-3.5 w-12 bg-[#f6efdc]/80 rotate-[-4deg] shadow-sm" aria-hidden />
             {showNumbers && <figcaption className="absolute -bottom-1 right-0 label text-[8px] text-ink-soft bg-paper/80 px-1">{formatCatalogNo(item.catalogNo)}</figcaption>}
           </figure>

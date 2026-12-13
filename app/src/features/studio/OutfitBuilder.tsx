@@ -26,7 +26,7 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
       <div className="p-5 md:p-7 md:border-r border-kraft-dark/50 bg-paper-2/60">
         <div className="md:sticky md:top-16">
           <div className="label text-muted mb-2 flex justify-between"><span>Förhandsvisning</span><span>{selected.length} plagg</span></div>
-          <OutfitCollage items={selected} className="bg-[#fbfbf8] border border-ink/10 mx-auto max-w-[260px] md:max-w-none" />
+          <OutfitCollage items={selected} className="bg-card rounded-2xl border border-kraft-dark/40 mx-auto max-w-[260px] md:max-w-none" />
         </div>
       </div>
 
@@ -57,7 +57,7 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
         </label>
 
         {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-        <button className="w-full py-3.5 bg-ink text-paper label text-[12px] hover:bg-stamp">{outfit ? 'Spara ändringar' : 'Spara looken'}</button>
+        <button className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105">{outfit ? 'Spara ändringar' : 'Spara looken'}</button>
       </div>
     </form>
   )

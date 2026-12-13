@@ -55,13 +55,13 @@ export function RadarForm({ item, initial, guessed = [], warning, ctx, onDone }:
         <div className="md:sticky md:top-16">
           <div className="flex gap-4">
             <button type="button" onClick={() => fileRef.current?.click()}
-              className="relative w-24 shrink-0 aspect-[4/5] border-2 border-dashed border-kraft-dark bg-paper-2 flex items-center justify-center hover:border-ink">
+              className="relative w-24 shrink-0 aspect-[4/5] border-2 border-dashed border-kraft-dark bg-paper-2 rounded-2xl flex items-center justify-center hover:border-ink">
               {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <Silhouette category={d.category} color={d.colors[0]} className="h-3/4 w-3/4 opacity-40" />}
               <span className="absolute bottom-1 inset-x-0 text-center label text-[8px] text-ink bg-paper/70">{busy ? 'Sparar…' : preview ? 'Byt bild' : '+ Bild'}</span>
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => onFile(e.target.files?.[0])} />
             <div className="min-w-0">
-              {d.source === 'vinted' && <span className="stamp text-[9px]" style={{ color: '#007782' }}>Från Vinted</span>}
+              {d.source === 'vinted' && <span className="stamp text-[11.5px]" style={{ color: 'var(--vinted)' }}>Från Vinted</span>}
               <div className="mt-1 label text-[10px] text-ink-soft truncate">{d.brand || 'Märke'}</div>
               <div className="font-display text-2xl leading-tight">{d.model || 'Namnlös spaning'}</div>
               <div className="text-[13px] text-ink-soft mt-1">{[d.size && `Stl ${d.size}`, d.condition].filter(Boolean).join(' · ')}</div>
@@ -113,7 +113,7 @@ export function RadarForm({ item, initial, guessed = [], warning, ctx, onDone }:
         <label className="block"><span className="label text-muted">Länk</span><input type="url" inputMode="url" className={field} value={d.url} onChange={e => set('url', e.target.value)} placeholder="https://" /></label>
         <label className="block"><span className="label text-muted">Varför vill du ha den?</span><textarea rows={2} className={`${field} resize-none`} value={d.notes} onChange={e => set('notes', e.target.value)} /></label>
         {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-        <button disabled={busy} className="w-full py-3.5 bg-ink text-paper label text-[12px] hover:bg-stamp disabled:opacity-50">{item ? 'Spara ändringar' : 'Lägg på radarn'}</button>
+        <button disabled={busy} className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105 disabled:opacity-50">{item ? 'Spara ändringar' : 'Lägg på radarn'}</button>
       </div>
     </form>
   )

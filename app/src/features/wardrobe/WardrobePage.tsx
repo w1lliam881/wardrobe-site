@@ -1,3 +1,4 @@
+import { PageHeader } from '../../ui/PageHeader'
 import { useMemo, useState } from 'react'
 import { useItems, useWearCounts } from '../../db/repo'
 import { filterItems, sortItems, summarize } from '../../lib/wardrobe'
@@ -28,32 +29,20 @@ export function WardrobePage() {
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
-      <header className="pt-[max(env(safe-area-inset-top),1.25rem)] md:pt-10 pb-6 relative">
-        <div className="flex justify-between label text-muted">
-          <span>Arkivet · Avd. 01</span>
-          <span className="hidden sm:inline">Katalog över ägda plagg</span>
-          <span>{new Date().toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' })}</span>
-        </div>
-        <div className="mt-5 md:mt-8 flex flex-wrap items-end gap-x-4 gap-y-2 md:gap-8">
-          <h1 className="font-display text-[clamp(3.4rem,13vw,8.5rem)] leading-[.82] tracking-[-0.035em]">
-            Garde<span className="italic font-light text-stamp">roben</span>
-          </h1>
-          <span className="stamp text-[11px] md:text-sm rotate-[8deg] mb-2 md:mb-5 px-2 py-1 whitespace-nowrap">{stats.count} plagg</span>
-        </div>
-        <div className="mt-5 border-t-2 border-ink pt-4 grid grid-cols-3 gap-2 md:flex md:gap-4 items-center">
+      <PageHeader title="Garderoben" stamp={`${stats.count} plagg`}>
+        <dl className="mt-6 grid grid-cols-3 gap-2 md:flex md:gap-3">
           {[
-            { k: 'Inköpsvärde', short: 'Inköpt', v: formatSEK(stats.totalPurchase), bg: '#ecebd6', r: '-1.5deg' },
-            { k: 'Andrahandsvärde', short: 'Andrahand', v: formatSEK(stats.totalResale), bg: '#cae2d1', r: '1deg' },
-            { k: 'Burna totalt', short: 'Buren', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr`, bg: '#cad5e2', r: '-0.5deg' },
+            { k: 'Inköpsvärde', short: 'Inköpt', v: formatSEK(stats.totalPurchase) },
+            { k: 'Andrahandsvärde', short: 'Andrahand', v: formatSEK(stats.totalResale) },
+            { k: 'Burna totalt', short: 'Buren', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr` },
           ].map(s => (
-            <div key={s.k} className="px-2.5 md:px-3.5 py-2 min-w-0 border border-ink/15 rounded-sm" style={{ background: s.bg, transform: `rotate(${s.r})` }}>
-              <div className="label text-ink-soft text-[8.5px] md:text-[9px]"><span className="md:hidden">{s.short}</span><span className="hidden md:inline">{s.k}</span></div>
-              <div className="font-display text-[15px] md:text-2xl leading-tight whitespace-nowrap">{s.v}</div>
+            <div key={s.k} className="min-w-0 rounded-2xl bg-card px-3.5 md:px-5 py-2.5 md:py-3 shadow-[var(--lift)]">
+              <dt className="text-[12px] md:text-[13px] font-semibold text-muted"><span className="md:hidden">{s.short}</span><span className="hidden md:inline">{s.k}</span></dt>
+              <dd className="font-display font-bold text-[16px] md:text-2xl leading-tight whitespace-nowrap tabular-nums">{s.v}</dd>
             </div>
           ))}
-          <p className="hidden lg:block ml-auto max-w-xs font-display italic text-ink-soft leading-snug">Allt du äger, katalogiserat med kärlek – och lite för noggrant.</p>
-        </div>
-      </header>
+        </dl>
+      </PageHeader>
 
       <div className="sticky top-0 z-30 -mx-5 px-5 md:-mx-10 md:px-10 lg:-mx-14 lg:px-14 py-3 bg-paper/92 backdrop-blur-sm border-b border-kraft-dark/60">
         <Toolbar filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} onMore={() => setPanel({ kind: 'filters' })} activeExtra={activeExtra} />
@@ -68,7 +57,7 @@ export function WardrobePage() {
         <div className="py-20 text-center">
           <p className="font-display text-3xl italic">{stats.count === 0 ? 'Arkivet är tomt.' : 'Inga plagg matchar.'}</p>
           <p className="mt-2 text-ink-soft">{stats.count === 0 ? 'Fota ditt första plagg liggande mot en lugn bakgrund.' : 'Prova att ta bort något filter.'}</p>
-          {stats.count === 0 && <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-5 py-3 bg-ink text-paper">+ Första plagget</button>}
+          {stats.count === 0 && <button onClick={() => setPanel({ kind: 'new' })} className="mt-6 label px-5 py-3 bg-ink text-paper rounded-full">+ Första plagget</button>}
         </div>
       )}
 
@@ -81,7 +70,7 @@ export function WardrobePage() {
       </ul>
 
       <button onClick={() => setPanel({ kind: 'new' })} aria-label="Lägg till plagg"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-stamp text-paper shadow-[0_5px_0_#9a440c,0_12px_24px_rgb(0_0_0/.15)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
+        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
         <span className="font-display text-3xl leading-none -mt-1">+</span>
       </button>
 
