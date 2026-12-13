@@ -101,7 +101,7 @@ export default {
       const r = await fetch(q.get('u')!, { headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE' } })
       const t = (await r.text()).replace(/\\"/g, '"')
       const out: Record<string, string[]> = {}
-      for (const k of ['SEK', 'PLN', 'size', 'Storlek', 'converted', 'total_item_price', 'service_fee', 'shipping', 'status']) {
+      for (const k of (q.get('k') ?? '').split(',')) {
         out[k] = [...t.matchAll(new RegExp(`.{0,140}${k}.{0,160}`, 'g'))].slice(0, 4).map(m => m[0])
       }
       return json(out)
