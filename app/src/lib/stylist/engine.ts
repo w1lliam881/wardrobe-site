@@ -158,8 +158,7 @@ function reasonsFor(combo: Item[], harmony: number, occasion: Occasion | null, s
   const pair = taste && bestPair(taste, combo.map(i => i.id))
   if (pair) {
     const name = (id: string) => combo.find(i => i.id === id)?.model ?? ''
-    const verdict = pair.love === pair.n ? 'klockrent varje gång' : pair.love > 0 ? `klockrent ${pair.love} av dem` : 'och det har funkat'
-    r.push(`${name(pair.a)} + ${name(pair.b)}: burna ihop ${pair.n} gånger, ${verdict}.`)
+    r.push(`${name(pair.a)} + ${name(pair.b)}: ihop i ${pair.n === 1 ? 'en' : pair.n} av dina looks.`)
   }
   const colors = [...new Set(combo.map(primary))]
   if (colors.every(c => NEUTRALS.has(c))) r.push(`Lugn, neutral palett – ${colors.map(lc).join(', ')} går alltid ihop.`)
@@ -175,8 +174,7 @@ function reasonsFor(combo: Item[], harmony: number, occasion: Occasion | null, s
   const shirt = combo.find(i => i.category === 'Skjortor')
   if (occasion && FORMAL.includes(occasion) && shirt) r.push(`${shirt.model} gör looken redo för ${lc(occasion)}.`)
   const rested = combo.map(i => ({ i, d: days(i) })).sort((a, b) => (b.d ?? 999) - (a.d ?? 999))[0]
-  if (rested.d === null) r.push(`${rested.i.model} har aldrig använts – dags att ge den en chans.`)
-  else if (rested.d >= 14) r.push(`Du har inte burit ${rested.i.model} på ${rested.d} dagar.`)
-  r.push(savedAs ? 'Redan sparad som look i Studion.' : 'Ny kombination – inte sparad ännu.')
+  if (rested.d !== null && rested.d >= 14) r.push(`Du har inte burit ${rested.i.model} på ${rested.d} dagar.`)
+  r.push(savedAs ? 'Redan sparad bland dina looks.' : 'Ny kombination – inte sparad ännu.')
   return r.slice(0, 4)
 }

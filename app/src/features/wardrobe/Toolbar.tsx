@@ -4,7 +4,7 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: 'newest', label: 'Senast tillagd' },
   { key: 'brand', label: 'Märke A–Ö' },
   { key: 'price', label: 'Pris' },
-  { key: 'mostWorn', label: 'Mest buren' },
+  { key: 'mostWorn', label: 'Flest looks' },
 ]
 
 function toggle<T>(list: T[], v: T): T[] {

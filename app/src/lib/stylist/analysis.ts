@@ -16,7 +16,8 @@ const has = (items: Item[], cats: Category[]) => items.some(i => cats.includes(i
 const lc = (s: string) => s.toLocaleLowerCase('sv-SE')
 const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a.slice(0, 10))) / 86400000)
 
-export function analyzeWardrobe({ items: all, wearLogs, today }: { items: Item[]; wearLogs: WearLog[]; today: string }): Insight[] {
+/** With `looks` (item id → number of saved looks), use of an item is measured by the looks it is in rather than by logged wears. */
+export function analyzeWardrobe({ items: all, wearLogs, today, looks }: { items: Item[]; wearLogs: WearLog[]; today: string; looks?: Record<string, number> }): Insight[] {
   const items = all.filter(i => i.deletedAt === null)
   if (items.length === 0) return []
   const out: Insight[] = []
@@ -31,15 +32,23 @@ export function analyzeWardrobe({ items: all, wearLogs, today }: { items: Item[]
   if (!has(items, ['Jackor', 'Tröjor'])) out.push({ kind: 'season', title: 'Tunt inför vintern', body: 'Det finns varken tröja eller jacka – kalla dagar blir svåra.', itemIds: [] })
   if (!has(items, ['Shorts', 'Överdelar'])) out.push({ kind: 'season', title: 'Lite för sommaren', body: 'Inga t-shirts eller shorts för varma dagar.', itemIds: [] })
 
-  const last = lastWornMap(wearLogs)
-  const sleeping = items.filter(i => {
-    const d = last.get(i.id)
-    return d ? days(d, today) >= 90 : days(i.createdAt, today) >= 30
-  })
-  if (sleeping.length) out.push({
-    kind: 'sleeping', title: sleeping.length === 1 ? 'Ett sovande plagg' : `${sleeping.length} sovande plagg`,
-    body: 'Inte burna på länge. Ge dem en chans – eller fundera på att sälja dem vidare.', itemIds: sleeping.map(i => i.id),
-  })
+  if (looks) {
+    const unused = items.filter(i => !looks[i.id])
+    if (Object.keys(looks).length && unused.length) out.push({
+      kind: 'sleeping', title: unused.length === 1 ? 'Ett plagg utan look' : `${unused.length} plagg utan look`,
+      body: 'De är inte med i någon sparad look. Prova dem i en ny look – eller fundera på att sälja dem vidare.', itemIds: unused.map(i => i.id),
+    })
+  } else {
+    const last = lastWornMap(wearLogs)
+    const sleeping = items.filter(i => {
+      const d = last.get(i.id)
+      return d ? days(d, today) >= 90 : days(i.createdAt, today) >= 30
+    })
+    if (sleeping.length) out.push({
+      kind: 'sleeping', title: sleeping.length === 1 ? 'Ett sovande plagg' : `${sleeping.length} sovande plagg`,
+      body: 'Inte burna på länge. Ge dem en chans – eller fundera på att sälja dem vidare.', itemIds: sleeping.map(i => i.id),
+    })
+  }
 
   const groups = new Map<string, Item[]>()
   for (const i of items) {
@@ -56,6 +65,11 @@ export function analyzeWardrobe({ items: all, wearLogs, today }: { items: Item[]
   if (accents.length === 0) out.push({ kind: 'palette', title: 'Helt neutral garderob', body: 'Allt går ihop – men en accentfärg (grönt, blått, rött) skulle kunna lyfta looken.', itemIds: [] })
   else if (accents.length / items.length > 0.5) out.push({ kind: 'palette', title: 'Mycket färg', body: 'Fler än hälften av plaggen är färgstarka. Neutrala basplagg gör dem lättare att kombinera.', itemIds: accents.map(i => i.id) })
 
+  if (looks) {
+    const fav = items.map(i => ({ i, n: looks[i.id] ?? 0 })).sort((a, b) => b.n - a.n)[0]
+    if (fav && fav.n >= 3) out.push({ kind: 'favorite', title: `Arbetshästen: ${fav.i.model}`, body: `Med i ${fav.n} av dina looks. Ett tecken på vad du faktiskt gillar att ha på dig.`, itemIds: [fav.i.id] })
+    return out
+  }
   const counts = new Map<string, number>()
   for (const l of wearLogs) if (!l.deletedAt) counts.set(l.itemId, (counts.get(l.itemId) ?? 0) + 1)
   const cpw = items.map(i => ({ i, v: costPerWear(i, counts.get(i.id) ?? 0) })).filter(x => x.v !== null).sort((a, b) => b.v! - a.v!)[0]

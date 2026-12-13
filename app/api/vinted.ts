@@ -124,29 +124,6 @@ export default {
       return new Response(buf, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' } })
     }
 
-    // TEMPORARY probe for search – removed before release
-    if (q.get('probe') === 'zq81') {
-      const term = q.get('q') ?? 'nudie jeans'
-      const out: Record<string, unknown> = {}
-      const h = { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'sv-SE,sv;q=0.9' }
-      const cat = await fetch(`https://www.vinted.se/catalog?search_text=${encodeURIComponent(term)}`, { headers: h }).catch(e => String(e))
-      if (typeof cat !== 'string') {
-        const t = await cat.text()
-        out.catalog = { status: cat.status, len: t.length, items: (t.match(/\/items\/\d+/g) ?? []).length,
-          snippets: [...t.matchAll(/(.{0,200}\\?"price\\?".{0,300})/g)].slice(0, 2).map(m => m[1]),
-          keys: [...new Set((t.match(/\\?"(catalogItems|items|itemIds|search_correlation_id)\\?"/g) ?? []))] }
-      } else out.catalog = cat
-      const home = await fetch('https://www.vinted.se/', { headers: h }).catch(() => null)
-      const cookies = (home?.headers.getSetCookie?.() ?? []).map(c => c.split(';')[0])
-      out.homeStatus = home?.status; out.cookieNames = cookies.map(c => c.split('=')[0])
-      const api = await fetch(`https://www.vinted.se/api/v2/catalog/items?search_text=${encodeURIComponent(term)}&per_page=3&order=relevance`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', Accept: 'application/json', Cookie: cookies.join('; ') },
-      }).catch(e => String(e))
-      if (typeof api !== 'string') out.api = { status: api.status, body: (await api.text()).slice(0, 2500) }
-      else out.api = api
-      return Response.json(out, { headers: { 'Cache-Control': 'no-store' } })
-    }
-
     const raw = q.get('url')
     let u: URL
     try { u = new URL(raw ?? '') } catch { return json({ ok: false, reason: 'Ogiltig länk.' }, 400) }

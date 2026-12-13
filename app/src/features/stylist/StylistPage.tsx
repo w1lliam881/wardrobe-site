@@ -1,8 +1,9 @@
 import { PageHeader } from '../../ui/PageHeader'
 import { useMemo, useState } from 'react'
-import { useEntries, useItems, useOutfits, useWearLogs } from '../../db/repo'
-import { dayRecords } from '../../lib/diary'
-import { learnTaste } from '../../lib/stylist/taste'
+import { useItems, useOutfits } from '../../db/repo'
+import { lookCounts } from '../../lib/outfits'
+import { learnTasteFromLooks } from '../../lib/stylist/taste'
+import type { WearLog } from '../../lib/types'
 import { localDate } from '../../lib/format'
 import { analyzeWardrobe } from '../../lib/stylist/analysis'
 import { currentSeason, suggestOutfits } from '../../lib/stylist/engine'
@@ -13,6 +14,8 @@ import { ItemImage } from '../wardrobe/ItemImage'
 import { Chip } from '../wardrobe/Toolbar'
 import { InsightCard } from './InsightCard'
 import { SuggestionCard } from './SuggestionCard'
+
+const NO_LOGS: WearLog[] = []
 
 /** Swipeable row on phones, grid from tablet width up. */
 function Carousel({ children }: { children: React.ReactNode[] }) {
@@ -26,10 +29,10 @@ function Carousel({ children }: { children: React.ReactNode[] }) {
 export function StylistPage({ focusItemId }: { focusItemId: string | null }) {
   const items = useItems() ?? []
   const outfits = useOutfits() ?? []
-  const wearLogs = useWearLogs()
-  const entries = useEntries()
-  const taste = useMemo(() => learnTaste(dayRecords(entries, wearLogs)), [entries, wearLogs])
-  const rated = entries.filter(e => e.rating).length
+  const wearLogs: WearLog[] = NO_LOGS
+  const taste = useMemo(() => learnTasteFromLooks(outfits), [outfits])
+  const looks = useMemo(() => lookCounts(outfits), [outfits])
+  const savedLooks = outfits.filter(o => o.deletedAt === null).length
   const today = localDate()
   const [occasion, setOccasion] = useState<Occasion | null>(null)
   const [season, setSeason] = useState<Season>(currentSeason(today))
@@ -41,13 +44,13 @@ export function StylistPage({ focusItemId }: { focusItemId: string | null }) {
   const engineBase = { items, wearLogs, outfits, occasion, season, today, taste }
   const suggestions = useMemo(() => suggestOutfits({ ...engineBase, seed }), [items, wearLogs, outfits, occasion, season, seed, today, taste])
   const focused = useMemo(() => (focus ? suggestOutfits({ ...engineBase, mustInclude: focus, limit: 3 }) : []), [items, wearLogs, outfits, occasion, season, focus, today, taste])
-  const insights = useMemo(() => analyzeWardrobe({ items, wearLogs, today }), [items, wearLogs, today])
+  const insights = useMemo(() => analyzeWardrobe({ items, wearLogs, today, looks }), [items, wearLogs, today, looks])
   const focusItem = live.find(i => i.id === focus)
 
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
       <PageHeader title="Stylisten" stamp={`${season} ${today.slice(0, 4)}`}
-        intro="Förslag byggda på det du äger och det du loggat i dagboken. Allt räknas ut här i telefonen – inget skickas någonstans." />
+        intro="Förslag byggda på det du äger och de looks du sparat. Allt räknas ut här i telefonen – inget skickas någonstans." />
 
       {live.length === 0 ? (
         <div className="py-16 text-center">
@@ -59,13 +62,13 @@ export function StylistPage({ focusItemId }: { focusItemId: string | null }) {
         <section>
           <div className="flex items-end justify-between gap-4 flex-wrap">
             <div>
-              <h2 className="font-display text-3xl md:text-4xl">Dagens förslag</h2>
+              <h2 className="font-display text-[26px] md:text-[30px]">Dagens förslag</h2>
               <p className="mt-1 text-[14px] text-ink-soft">
-                {rated > 0 ? <>Har lärt sig av {rated} betygsatta {rated === 1 ? 'dag' : 'dagar'} i <a href="#/dagbok" className="underline decoration-stamp underline-offset-2">dagboken</a>.</>
-                  : <>Betygsätt dina dagar i <a href="#/dagbok" className="underline decoration-stamp underline-offset-2">dagboken</a> så blir förslagen mer dina.</>}
+                {savedLooks > 0 ? <>Har lärt sig av dina {savedLooks} sparade <a href="#/studio" className="underline underline-offset-2">looks</a>.</>
+                  : <>Spara några <a href="#/studio" className="underline underline-offset-2">looks</a> så blir förslagen mer dina.</>}
               </p>
             </div>
-            <button onClick={() => setSeed(s => (s ?? 0) + 1)} className="label px-4 py-2 border border-ink rounded-full hover:bg-ink hover:text-paper">Nya förslag ↻</button>
+            <button onClick={() => setSeed(s => (s ?? 0) + 1)} className="rounded-full border border-kraft-dark px-4 py-2 text-[14px] hover:border-ink">Nya förslag</button>
           </div>
           <div className="mt-3 space-y-2">
             <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 items-center">

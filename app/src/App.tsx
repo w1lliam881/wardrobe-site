@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { WardrobePage } from './features/wardrobe/WardrobePage'
 import { StudioPage } from './features/studio/StudioPage'
 import { StylistPage } from './features/stylist/StylistPage'
-import { DiaryPage } from './features/diary/DiaryPage'
+import { FindsPage } from './features/finds/FindsPage'
 import { RadarPage } from './features/radar/RadarPage'
 import { BoardPage } from './features/board/BoardPage'
 import { InsightsPage } from './features/insights/InsightsPage'
 import { AppShell, type Route } from './ui/AppShell'
 
-const PATHS: [string, Route][] = [['/studio', 'studio'], ['/stylist', 'stylist'], ['/dagbok', 'diary'], ['/radar', 'radar'], ['/board', 'board'], ['/insikter', 'insights']]
+const PATHS: [string, Route][] = [['/studio', 'studio'], ['/stylist', 'stylist'], ['/fynd', 'finds'], ['/radar', 'radar'], ['/board', 'board'], ['/insikter', 'insights']]
 
 function readRoute(): { route: Route; params: URLSearchParams } {
   const [path, query] = location.hash.replace(/^#/, '').split('?')
@@ -27,7 +27,7 @@ export default function App() {
   const page = {
     wardrobe: <WardrobePage />,
     studio: <StudioPage />,
-    diary: <DiaryPage key={location.hash} openNew={loc.params.has('ny')} date={loc.params.get('dag')} />,
+    finds: <FindsPage />,
     stylist: <StylistPage key={item ?? ''} focusItemId={item} />,
     radar: <RadarPage />,
     board: <BoardPage />,

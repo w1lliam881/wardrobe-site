@@ -32,3 +32,10 @@ export function filterOutfits(outfits: Outfit[], occasion: Occasion | null, seas
 export function toggleItem(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
 }
+
+/** How many saved looks each item is part of – the app's measure of what gets used. */
+export function lookCounts(outfits: Outfit[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const o of outfits) if (o.deletedAt === null) for (const id of new Set(o.itemIds)) out[id] = (out[id] ?? 0) + 1
+  return out
+}

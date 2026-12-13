@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 const KEY = 'theme'
-const COLOR: Record<Theme, string> = { dark: '#172030', light: '#e4e8ea' }
+const COLOR: Record<Theme, string> = { dark: '#151c28', light: '#f4f3ef' }
 
 /** The theme is set on <html> before React starts (see index.html), so this only reads and switches it. */
 export function currentTheme(): Theme {

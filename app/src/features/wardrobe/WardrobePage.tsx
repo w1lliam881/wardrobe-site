@@ -1,6 +1,7 @@
 import { PageHeader } from '../../ui/PageHeader'
 import { useMemo, useState } from 'react'
-import { useItems, useWearCounts } from '../../db/repo'
+import { useItems, useOutfits } from '../../db/repo'
+import { lookCounts } from '../../lib/outfits'
 import { filterItems, sortItems, summarize } from '../../lib/wardrobe'
 import { formatSEK } from '../../lib/format'
 import { emptyFilters, type Filters, type SortKey } from '../../lib/types'
@@ -14,14 +15,15 @@ type Panel = { kind: 'detail'; id: string } | { kind: 'edit'; id: string } | { k
 
 export function WardrobePage() {
   const items = useItems()
-  const wearCounts = useWearCounts()
+  const outfits = useOutfits()
+  const looks = useMemo(() => lookCounts(outfits ?? []), [outfits])
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [sort, setSort] = useState<SortKey>('newest')
   const [panel, setPanel] = useState<Panel>(null)
   const close = () => setPanel(null)
 
   const all = items ?? []
-  const shown = useMemo(() => sortItems(filterItems(all, filters), sort, wearCounts), [all, filters, sort, wearCounts])
+  const shown = useMemo(() => sortItems(filterItems(all, filters), sort, looks), [all, filters, sort, looks])
   const stats = summarize(all)
   const current = panel && 'id' in panel ? all.find(i => i.id === panel.id) : undefined
   const activeExtra = filters.colors.length + filters.fits.length + filters.conditions.length
@@ -30,15 +32,15 @@ export function WardrobePage() {
   return (
     <div className="px-5 md:px-10 lg:px-14 max-w-[1400px]">
       <PageHeader title="Garderoben" stamp={`${stats.count} plagg`}>
-        <dl className="mt-6 grid grid-cols-3 gap-2 md:flex md:gap-3">
+        <dl className="mt-6 grid grid-cols-3 md:flex md:gap-12 border-t border-kraft-dark/70 pt-4">
           {[
             { k: 'Inköpsvärde', short: 'Inköpt', v: formatSEK(stats.totalPurchase) },
             { k: 'Andrahandsvärde', short: 'Andrahand', v: formatSEK(stats.totalResale) },
-            { k: 'Burna totalt', short: 'Buren', v: `${Object.values(wearCounts).reduce((a, b) => a + b, 0)} ggr` },
+            { k: 'Sparade looks', short: 'Looks', v: String((outfits ?? []).filter(o => o.deletedAt === null).length) },
           ].map(s => (
-            <div key={s.k} className="min-w-0 rounded-2xl bg-card px-3.5 md:px-5 py-2.5 md:py-3 shadow-[var(--lift)]">
-              <dt className="text-[12px] md:text-[13px] font-semibold text-muted"><span className="md:hidden">{s.short}</span><span className="hidden md:inline">{s.k}</span></dt>
-              <dd className="font-display font-bold text-[16px] md:text-2xl leading-tight whitespace-nowrap tabular-nums">{s.v}</dd>
+            <div key={s.k} className="min-w-0">
+              <dt className="text-[12.5px] md:text-[13px] text-muted"><span className="md:hidden">{s.short}</span><span className="hidden md:inline">{s.k}</span></dt>
+              <dd className="font-display text-[18px] md:text-[26px] leading-tight whitespace-nowrap tabular-nums mt-0.5">{s.v}</dd>
             </div>
           ))}
         </dl>
@@ -61,17 +63,17 @@ export function WardrobePage() {
         </div>
       )}
 
-      <ul className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 md:gap-x-7 gap-y-6 md:gap-y-10">
-        {shown.map((item, i) => (
-          <li key={item.id} className="max-md:even:translate-y-4 md:[&:nth-child(3n+2)]:mt-6">
-            <ItemCard item={item} index={i} wears={wearCounts[item.id] ?? 0} onOpen={() => setPanel({ kind: 'detail', id: item.id })} />
+      <ul className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 md:gap-x-5 gap-y-7 md:gap-y-10">
+        {shown.map(item => (
+          <li key={item.id}>
+            <ItemCard item={item} looks={looks[item.id] ?? 0} onOpen={() => setPanel({ kind: 'detail', id: item.id })} />
           </li>
         ))}
       </ul>
 
       <button onClick={() => setPanel({ kind: 'new' })} aria-label="Lägg till plagg"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
-        <span className="font-display text-3xl leading-none -mt-1">+</span>
+        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-lg active:scale-95 transition-transform grid place-items-center">
+        <span className="text-3xl font-light leading-none -mt-1">+</span>
       </button>
 
       <Sheet open={panel?.kind === 'filters'} onClose={close} title="Fler filter">

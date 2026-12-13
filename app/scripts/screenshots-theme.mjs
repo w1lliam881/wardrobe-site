@@ -5,7 +5,7 @@ const url = process.argv[2] ?? 'http://localhost:4173'
 const out = process.argv[3] ?? 'screenshots'
 const only = process.argv[4]
 mkdirSync(out, { recursive: true })
-const PAGES = { garderob: '#/', studio: '#/studio', dagbok: '#/dagbok', stylisten: '#/stylist', radar: '#/radar', board: '#/board', insikter: '#/insikter' }
+const PAGES = { garderob: '#/', studio: '#/studio', fynd: '#/fynd', stylisten: '#/stylist', radar: '#/radar', board: '#/board', insikter: '#/insikter' }
 const browser = await chromium.launch()
 for (const theme of ['dark', 'light']) {
   for (const [dev, opts] of [['iphone', devices['iPhone 15 Pro']], ['dator', { viewport: { width: 1440, height: 900 } }]]) {

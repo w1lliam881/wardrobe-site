@@ -1,23 +1,34 @@
-import { useState } from 'react'
-import { saveOutfit, type OutfitDraft } from '../../db/repo'
+import { useRef, useState } from 'react'
+import { saveImage, saveOutfit, type OutfitDraft } from '../../db/repo'
+import { ImageError } from '../../lib/image'
 import { liveItemsOf, toggleItem } from '../../lib/outfits'
 import { OCCASIONS, SEASONS, type Item, type Outfit } from '../../lib/types'
 import { ItemPicker } from '../../ui/ItemPicker'
 import { Chip } from '../wardrobe/Toolbar'
-import { OutfitCollage } from './OutfitCollage'
+import { OutfitPicture } from './OutfitPicture'
 
-const field = 'w-full bg-transparent border-b border-kraft-dark focus:border-ink outline-none py-1.5 text-[16px]'
+const field = 'w-full bg-transparent border-b border-kraft-dark focus:border-ink outline-none py-2 text-[16px]'
 
 export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { outfit?: Outfit; items: Item[]; initialItemIds?: string[]; onDone: (id: string) => void }) {
   const [d, setD] = useState<OutfitDraft>(outfit
-    ? { id: outfit.id, name: outfit.name, itemIds: outfit.itemIds, occasion: outfit.occasion, seasons: outfit.seasons, notes: outfit.notes }
-    : { name: '', itemIds: initialItemIds, occasion: null, seasons: [], notes: '' })
+    ? { id: outfit.id, name: outfit.name, itemIds: outfit.itemIds, occasion: outfit.occasion, seasons: outfit.seasons, notes: outfit.notes, photoId: outfit.photoId ?? null }
+    : { name: '', itemIds: initialItemIds, occasion: null, seasons: [], notes: '', photoId: null })
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  async function onPhoto(f: File | undefined) {
+    if (!f) return
+    setBusy(true); setError(null)
+    try { const photoId = await saveImage(f); setD(cur => ({ ...cur, photoId })) }
+    catch (err) { setError(err instanceof ImageError ? err.message : 'Bilden kunde inte sparas.') }
+    finally { setBusy(false) }
+  }
   const selected = liveItemsOf({ ...(outfit ?? ({} as Outfit)), itemIds: d.itemIds }, items)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (selected.length === 0) { setError('Välj minst ett plagg.'); return }
+    if (selected.length === 0 && !d.photoId) { setError('Välj minst ett plagg eller lägg till ett foto.'); return }
     onDone(await saveOutfit({ ...d, name: d.name.trim(), itemIds: selected.map(i => i.id) }))
   }
 
@@ -26,7 +37,15 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
       <div className="p-5 md:p-7 md:border-r border-kraft-dark/50 bg-paper-2/60">
         <div className="md:sticky md:top-16">
           <div className="label text-muted mb-2 flex justify-between"><span>Förhandsvisning</span><span>{selected.length} plagg</span></div>
-          <OutfitCollage items={selected} className="bg-card rounded-2xl border border-kraft-dark/40 mx-auto max-w-[260px] md:max-w-none" />
+          <OutfitPicture photoId={d.photoId} items={selected} size="full" className="mx-auto max-w-[260px] md:max-w-none" />
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={ev => onPhoto(ev.target.files?.[0])} />
+          <div className="mt-3 flex justify-center gap-2">
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="rounded-full border border-kraft-dark px-4 py-2 text-[14px] hover:border-ink disabled:opacity-40">
+              {busy ? 'Sparar…' : d.photoId ? 'Byt foto' : 'Lägg till foto'}
+            </button>
+            {d.photoId && <button type="button" onClick={() => setD({ ...d, photoId: null })} className="px-3 py-2 text-[14px] text-muted hover:text-ink">Ta bort foto</button>}
+          </div>
+          <p className="mt-2 text-center text-[13px] text-muted">{d.photoId ? 'Fotot visas i stället för plaggen.' : 'En spegelbild eller ett foto från inspiration – utan foto läggs plaggen ut platt.'}</p>
         </div>
       </div>
 
@@ -57,7 +76,7 @@ export function OutfitBuilder({ outfit, items, initialItemIds = [], onDone }: { 
         </label>
 
         {error && <p role="alert" className="text-stamp text-sm">{error}</p>}
-        <button className="w-full py-4 rounded-full bg-brass text-paper font-semibold text-[15.5px] hover:brightness-105">{outfit ? 'Spara ändringar' : 'Spara looken'}</button>
+        <button disabled={busy} className="w-full py-4 rounded-full bg-ink text-paper font-medium text-[15.5px] hover:opacity-90 disabled:opacity-50">{outfit ? 'Spara ändringar' : 'Spara looken'}</button>
       </div>
     </form>
   )

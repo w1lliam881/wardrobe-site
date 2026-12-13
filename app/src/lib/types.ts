@@ -96,6 +96,8 @@ export interface Outfit {
   occasion: Occasion | null
   seasons: Season[]
   notes: string
+  /** Optional photo of the look being worn. */
+  photoId?: string | null
   createdAt: string
   updatedAt: string
   deletedAt: string | null

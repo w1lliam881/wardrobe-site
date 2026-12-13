@@ -37,6 +37,6 @@ describe('engine with taste', () => {
     const taste = learnTaste([day('2026-11-01', [loved, 'b1'], 'love'), day('2026-11-02', [loved, 'b1'], 'love')])
     const r = suggestOutfits({ ...base, taste })[0]
     expect(r.itemIds).toContain(loved)
-    expect(r.reasons[0]).toMatch(/burna ihop 2 gånger, klockrent varje gång/)
+    expect(r.reasons[0]).toMatch(/ihop i 2 av dina looks/)
   })
 })

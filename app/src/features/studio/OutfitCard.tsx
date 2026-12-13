@@ -1,28 +1,17 @@
 import { outfitValue, liveItemsOf } from '../../lib/outfits'
 import { formatSEK } from '../../lib/format'
 import type { Item, Outfit } from '../../lib/types'
-import { OutfitCollage } from './OutfitCollage'
+import { OutfitPicture } from './OutfitPicture'
 
-const TILTS = ['-0.8deg', '0.6deg', '-0.3deg', '1deg']
-
-export function OutfitCard({ outfit, items, index, onOpen }: { outfit: Outfit; items: Item[]; index: number; onOpen: () => void }) {
+export function OutfitCard({ outfit, items, onOpen }: { outfit: Outfit; items: Item[]; index?: number; onOpen: () => void }) {
   const live = liveItemsOf(outfit, items)
   return (
-    <button onClick={onOpen} className="group block w-full text-left transition-transform duration-300 hover:-translate-y-1" style={{ transform: `rotate(${TILTS[index % TILTS.length]})` }}>
-      <div className="bg-card rounded-2xl border border-kraft-dark/40 p-3 shadow-[var(--lift)]">
-        <div className="flex justify-between gap-2 label text-[9px] text-muted">
-          <span>Look No. {String(index + 1).padStart(2, '0')}</span>
-          <span className="hidden sm:inline">{live.length} plagg</span>
-        </div>
-        <OutfitCollage items={live} showNumbers={false} className="mt-2 bg-paper-2/70" />
-        <div className="mt-3 flex items-start justify-between gap-2">
-          <h3 className="font-display text-[17px] md:text-xl leading-tight">{outfit.name || 'Namnlös look'}</h3>
-          {outfit.occasion && <span className="stamp text-[11.5px] md:text-[9px] shrink-0 mt-1">{outfit.occasion}</span>}
-        </div>
-        <div className="mt-2 pt-2 border-t border-dashed border-ink/20 flex justify-between label text-[9px] text-ink-soft">
-          <span>{outfit.seasons.length ? outfit.seasons.join(' · ') : 'Året runt'}</span>
-          <span>{formatSEK(outfitValue(outfit, items))}</span>
-        </div>
+    <button onClick={onOpen} className="group block w-full text-left">
+      <OutfitPicture photoId={outfit.photoId} items={live} className="transition-opacity group-hover:opacity-90" />
+      <div className="mt-2.5 px-0.5">
+        <div className="text-[12.5px] uppercase tracking-[.06em] text-muted">{[outfit.occasion, outfit.seasons.length ? outfit.seasons.join(', ') : 'Året runt'].filter(Boolean).join(' · ')}</div>
+        <div className="mt-0.5 text-[15.5px] font-medium leading-snug">{outfit.name || 'Namnlös look'}</div>
+        <div className="mt-1 flex justify-between text-[13.5px] text-ink-soft tabular-nums"><span>{live.length} plagg</span><span>{formatSEK(outfitValue(outfit, items))}</span></div>
       </div>
     </button>
   )

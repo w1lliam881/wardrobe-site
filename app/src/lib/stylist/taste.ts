@@ -1,5 +1,5 @@
 import { RATING_WEIGHT, type DayRecord } from '../diary'
-import type { Occasion } from '../types'
+import type { Occasion, Outfit } from '../types'
 
 export interface PairStat { a: string; b: string; n: number; love: number; meh: number; weight: number }
 
@@ -69,4 +69,11 @@ export function bestPair(t: Taste, ids: string[]): PairStat | null {
 /** Most loved pairs overall, for the insights page. */
 export function topPairs(t: Taste, limit = 5): PairStat[] {
   return [...t.pairs.values()].filter(p => p.n >= 2 && p.weight > 0).sort((a, b) => b.weight - a.weight || b.n - a.n).slice(0, limit)
+}
+
+/** Every saved look counts as a combination you like: the stylist learns from looks instead of a diary. */
+export function learnTasteFromLooks(outfits: Outfit[]): Taste {
+  return learnTaste(outfits.filter(o => o.deletedAt === null).map(o => ({
+    date: o.createdAt.slice(0, 10), itemIds: o.itemIds, entry: { rating: 'love', occasion: o.occasion } as DayRecord['entry'],
+  })))
 }

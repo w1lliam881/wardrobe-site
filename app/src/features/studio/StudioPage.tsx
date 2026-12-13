@@ -55,9 +55,9 @@ export function StudioPage() {
         </div>
       )}
 
-      <ul className="mt-6 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 md:gap-x-8 gap-y-8 md:gap-y-12">
+      <ul className="mt-6 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 md:gap-x-5 gap-y-8 md:gap-y-10">
         {shown.map(o => (
-          <li key={o.id} className="max-md:even:translate-y-5">
+          <li key={o.id}>
             <OutfitCard outfit={o} items={items} index={all.indexOf(o)} onOpen={() => setPanel({ kind: 'detail', id: o.id })} />
           </li>
         ))}
@@ -65,8 +65,8 @@ export function StudioPage() {
 
       {liveItemCount > 0 && (
         <button onClick={() => setPanel({ kind: 'new' })} aria-label="Ny look"
-          className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
-          <span className="font-display text-3xl leading-none -mt-1">+</span>
+          className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-lg active:scale-95 transition-transform grid place-items-center">
+          <span className="text-3xl font-light leading-none -mt-1">+</span>
         </button>
       )}
 

@@ -11,8 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/bitter": "^5.3.1",
-    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",

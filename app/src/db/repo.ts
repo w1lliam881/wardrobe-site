@@ -74,7 +74,7 @@ export function useImageUrl(id: string | null, size: 'full' | 'thumb'): string |
   return url
 }
 
-export type OutfitDraft = Pick<Outfit, 'name' | 'itemIds' | 'occasion' | 'seasons' | 'notes'> & { id?: string }
+export type OutfitDraft = Pick<Outfit, 'name' | 'itemIds' | 'occasion' | 'seasons' | 'notes' | 'photoId'> & { id?: string }
 
 export function useOutfits(): Outfit[] | undefined {
   return useLiveQuery(() => db.outfits.toArray(), [])

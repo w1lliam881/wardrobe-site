@@ -59,8 +59,8 @@ export function BoardPage() {
       </div>
 
       <button onClick={() => setPanel({ kind: 'new' })} aria-label="Sätt upp något nytt"
-        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-[var(--lift)] active:translate-y-1 active:shadow-[0_2px_0_#9a440c] transition-all grid place-items-center rotate-[-8deg] hover:rotate-0">
-        <span className="font-display text-3xl leading-none -mt-1">+</span>
+        className="fixed z-40 right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10 md:right-10 h-16 w-16 rounded-full bg-brass text-paper shadow-lg active:scale-95 transition-transform grid place-items-center">
+        <span className="text-3xl font-light leading-none -mt-1">+</span>
       </button>
 
       <Sheet open={panel !== null} onClose={() => setPanel(null)} title={panel?.kind === 'new' ? 'Sätt upp på tavlan' : panel?.kind === 'edit' ? 'Redigera' : 'Från tavlan'} wide={panel?.kind === 'view'}>
